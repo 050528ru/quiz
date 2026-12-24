@@ -1,1700 +1,2133 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="referrer" content="no-referrer" />
-  <meta name="robots" content="noindex,nofollow" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none';" />
-  <title>Study Point — Practice Quiz Viewer</title>
-  <style>
-    :root {
-      /* Soft Sky Light Pastel Theme (URVA AI default palette) */
-      --bg: #F7FAFF;
-      --surface: #FFFFFF;
-      --surface-variant: #EEF3FC;
-      --primary: #2A5C9A;
-      --primary-hover: #214B7F;
-      --primary-container: #DCE9FC;
-      --on-primary: #FFFFFF;
-      --on-surface: #1B2430;
-      --on-surface-muted: #506176;
-      --border: #D2DFEF;
-      --success-bg: #E6F4EC;
-      --success-fg: #1F5C3B;
-      --warning-bg: #FFF3DC;
-      --warning-fg: #7D5200;
-      --danger-bg: #FCE8E8;
-      --danger-fg: #8E2424;
-      --shadow: 0 8px 24px rgba(42, 92, 154, 0.08);
-      --radius: 16px;
-      --radius-sm: 10px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Study Point — Online Quiz Viewer</title>
+<style>
+  :root {
+    --bg: #F7FAFF;
+    --surface: #FFFFFF;
+    --surface-variant: #EEF3FC;
+    --primary: #2A5C9A;
+    --primary-dark: #1E4474;
+    --primary-container: #DCE9FC;
+    --on-surface: #1B2430;
+    --muted: #516074;
+    --border: #C9D7EC;
+    --success: #1E6B45;
+    --success-bg: #E7F5EE;
+    --warning: #965D00;
+    --warning-bg: #FFF4DF;
+    --danger: #A62E2A;
+    --danger-bg: #FDECEA;
+    --font: "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
 
-    * { box-sizing: border-box; }
+  * {
+    box-sizing: border-box;
+  }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--on-surface);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Helvetica, Arial, sans-serif;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--on-surface);
+    font-family: var(--font);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
 
-    /* Full-viewport subtle diagonal watermark */
-    #watermark-layer {
-      position: fixed;
-      inset: -40%;
-      width: 180%;
-      height: 180%;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 48px 24px;
-      transform: rotate(-26deg);
-      align-content: center;
-      justify-items: center;
-      user-select: none;
-      -webkit-user-select: none;
+  body.strict-active {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body.strict-active input,
+  body.strict-active textarea,
+  body.strict-active select {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .watermark-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    opacity: 0.055;
+  }
+
+  .watermark-line {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    transform: rotate(-28deg);
+    white-space: nowrap;
+    letter-spacing: 0.8px;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 16px 14px 48px;
+  }
+
+  .brand-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 18px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(42, 92, 154, 0.06);
+    margin-bottom: 14px;
+  }
+
+  .brand-name {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 0;
+    letter-spacing: 0.2px;
+  }
+
+  .brand-sub {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 2px 0 0;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 10px rgba(27, 36, 48, 0.04);
+  }
+
+  .card-soft {
+    background: var(--surface-variant);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 10px 0;
+  }
+
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--primary-container);
+    color: var(--primary-dark);
+  }
+
+  .pill-warn {
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  .pill-danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .pill-ok {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  h1, h2, h3 {
+    margin: 0 0 8px;
+    color: var(--on-surface);
+  }
+
+  h2 {
+    font-size: 19px;
+  }
+
+  h3 {
+    font-size: 15px;
+    color: var(--primary-dark);
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .error-banner {
+    background: var(--danger-bg);
+    border: 1px solid #EABCB8;
+    color: var(--danger);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+
+  .notice-banner {
+    background: var(--warning-bg);
+    border: 1px solid #EED39B;
+    color: var(--warning);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--on-surface);
+  }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    font-family: var(--font);
+    font-size: 15px;
+    color: var(--on-surface);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    outline: none;
+  }
+
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(42, 92, 154, 0.14);
+  }
+
+  textarea {
+    min-height: 92px;
+    resize: vertical;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  button {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 11px;
+    padding: 11px 16px;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.08s ease;
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #FFFFFF;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-dark);
+  }
+
+  .btn-secondary {
+    background: var(--primary-container);
+    color: var(--primary-dark);
+  }
+
+  .btn-outline {
+    background: var(--surface);
+    color: var(--primary);
+    border-color: var(--border);
+  }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #FFFFFF;
+  }
+
+  .btn-whatsapp {
+    background: #1B7A43;
+    color: #FFFFFF;
+  }
+
+  .btn-sm {
+    padding: 6px 11px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .progress-bar-wrap {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--primary-container);
+    overflow: hidden;
+    margin: 8px 0 12px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--primary);
+    transition: width 0.25s ease;
+  }
+
+  .quiz-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .question-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .question-text {
+    font-size: 16.5px;
+    font-weight: 600;
+    margin: 6px 0 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .blank-slot {
+    display: inline-block;
+    min-width: 58px;
+    border-bottom: 2px solid var(--primary);
+    margin: 0 3px;
+    text-align: center;
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 8px;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--surface-variant);
+    color: var(--on-surface);
+    border: 1.5px solid var(--border);
+    font-weight: 500;
+    font-size: 15px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .option-btn.selected {
+    background: var(--primary-container);
+    border-color: var(--primary);
+    color: var(--primary-dark);
+    font-weight: 700;
+  }
+
+  .option-tag {
+    flex: 0 0 auto;
+    min-width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .option-btn.selected .option-tag {
+    background: var(--primary);
+    color: #FFFFFF;
+    border-color: var(--primary);
+  }
+
+  .tf-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .blank-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .match-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+
+  .match-table th,
+  .match-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .match-table th {
+    background: var(--primary-container);
+    color: var(--primary-dark);
+    font-weight: 700;
+  }
+
+  .passage-box {
+    background: var(--surface-variant);
+    border: 1.5px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 10px 0 14px;
+    font-size: 15px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+
+  .subq-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 10px;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .metric-box {
+    background: var(--surface-variant);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .metric-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-top: 2px;
+  }
+
+  .mono-pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    background: var(--surface-variant);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 10px 0;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(27, 36, 48, 0.56);
+    z-index: 99;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 20px;
+    max-width: 440px;
+    width: 100%;
+    border: 1.5px solid var(--border);
+    box-shadow: 0 12px 32px rgba(27, 36, 48, 0.25);
+  }
+
+  .footer-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 18px;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .review-q-item {
+    border-top: 1px solid var(--border);
+    padding: 10px 0;
+  }
+
+  .review-q-item:first-child {
+    border-top: none;
+  }
+
+  @media (max-width: 520px) {
+    .tf-row {
+      grid-template-columns: 1fr;
     }
-    .wm-item {
+    .match-table td, .match-table th {
+      padding: 6px;
       font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #2A5C9A;
-      opacity: 0.065;
-      white-space: nowrap;
-      text-transform: uppercase;
     }
+    .brand-name {
+      font-size: 20px;
+    }
+  }
 
-    /* App shell above watermark */
+  @media print {
+    body {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+    }
+    .no-print, .watermark-layer, .modal-backdrop {
+      display: none !important;
+    }
     .app-shell {
-      position: relative;
-      z-index: 1;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      max-width: 100%;
+      padding: 0;
     }
-
-    /* Header */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
+    .card, .brand-header, .subq-card {
+      box-shadow: none !important;
+      border-color: #999999 !important;
+      break-inside: avoid;
     }
-    .header-inner {
-      max-width: 780px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: var(--primary-container);
-      color: var(--primary);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 14px;
-      letter-spacing: 0.03em;
-      flex-shrink: 0;
-    }
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--primary);
-      line-height: 1.15;
-    }
-    .brand-sub {
-      font-size: 12px;
-      color: var(--on-surface-muted);
-      font-weight: 500;
-    }
-    .header-pills {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--surface-variant);
-      color: var(--primary);
-      border: 1px solid var(--border);
-    }
-    .pill-warn {
-      background: var(--warning-bg);
-      color: var(--warning-fg);
-      border-color: #F0D6A0;
-    }
-    .pill-danger {
-      background: var(--danger-bg);
-      color: var(--danger-fg);
-      border-color: #F0BABA;
-    }
-    .pill-success {
-      background: var(--success-bg);
-      color: var(--success-fg);
-      border-color: #B8DEC7;
-    }
-
-    /* Main container */
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 20px 16px 32px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    .card-soft {
-      background: var(--surface-variant);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 14px;
-    }
-
-    h1 {
-      font-size: 22px;
-      line-height: 1.25;
-      margin: 0 0 6px;
-      color: var(--on-surface);
-    }
-    h2 {
-      font-size: 17px;
-      margin: 0 0 10px;
-      color: var(--on-surface);
-    }
-    p { margin: 0 0 10px; }
-    .muted { color: var(--on-surface-muted); font-size: 13.5px; }
-
-    /* Meta grid */
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-      gap: 10px;
-      margin: 14px 0;
-    }
-    .meta-box {
-      background: var(--surface-variant);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-    }
-    .meta-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--on-surface-muted);
-    }
-    .meta-val {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--on-surface);
-      margin-top: 2px;
-    }
-
-    /* Form controls */
-    label.field-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--on-surface);
-    }
-    input[type="text"], textarea {
-      width: 100%;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 11px 12px;
-      font-size: 15px;
-      font-family: inherit;
-      color: var(--on-surface);
-      background: var(--bg);
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    input[type="text"]:focus, textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(42, 92, 154, 0.14);
-      background: #FFFFFF;
-    }
-    textarea { min-height: 110px; resize: vertical; }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: 1.5px solid transparent;
-      border-radius: 12px;
-      padding: 11px 18px;
-      font-size: 14.5px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.08s ease, border-color 0.15s ease;
-      text-decoration: none;
-    }
-    .btn:active { transform: translateY(1px); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary {
-      background: var(--primary);
-      color: var(--on-primary);
-    }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-soft {
-      background: var(--primary-container);
-      color: var(--primary);
-      border-color: var(--border);
-    }
-    .btn-soft:hover:not(:disabled) { background: #CFE0FA; }
-    .btn-outline {
-      background: var(--surface);
-      color: var(--primary);
-      border-color: var(--border);
-    }
-    .btn-outline:hover:not(:disabled) { background: var(--surface-variant); }
-    .btn-danger {
-      background: #B33434;
-      color: #FFFFFF;
-    }
-    .btn-whatsapp {
-      background: #1B7A43;
-      color: #FFFFFF;
-    }
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 13px;
-      border-radius: 10px;
-    }
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    /* Rules list */
-    .rules-list {
-      margin: 8px 0 0;
-      padding-left: 18px;
-      font-size: 13.5px;
-      color: var(--on-surface-muted);
-    }
-    .rules-list li { margin-bottom: 4px; }
-
-    /* Progress bar & timer */
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: var(--surface-variant);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--primary);
-      width: 0%;
-      transition: width 0.25s ease, background 0.25s ease;
-    }
-    .progress-fill.timer-urgent { background: #B33434; }
-    .progress-fill.timer-warn { background: #B07700; }
-
-    .quiz-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    /* Anti-cheat protected question surface */
-    .protected-area {
-      user-select: none;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      -webkit-touch-callout: none;
-    }
-
-    .question-text {
-      font-size: 17.5px;
-      font-weight: 700;
-      color: var(--on-surface);
-      margin: 12px 0 16px;
-      line-height: 1.45;
-    }
-
-    .options-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .option-btn {
-      width: 100%;
-      text-align: left;
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 14px;
-      font-size: 15px;
-      font-family: inherit;
-      color: var(--on-surface);
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      transition: background 0.14s ease, border-color 0.14s ease;
-    }
-    .option-btn:hover { background: var(--surface-variant); }
-    .option-btn.selected {
-      background: var(--primary-container);
-      border-color: var(--primary);
-      font-weight: 600;
-    }
-    .opt-letter {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--primary);
-      font-weight: 800;
-      font-size: 12.5px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .option-btn.selected .opt-letter {
-      background: var(--primary);
-      color: #FFFFFF;
-      border-color: var(--primary);
-    }
-
-    /* Notice banners */
-    .notice {
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 500;
-      margin-top: 12px;
-      border: 1px solid transparent;
-    }
-    .notice-info { background: var(--surface-variant); color: var(--primary); border-color: var(--border); }
-    .notice-warn { background: var(--warning-bg); color: var(--warning-fg); border-color: #F0D6A0; }
-    .notice-danger { background: var(--danger-bg); color: var(--danger-fg); border-color: #F0BABA; }
-    .notice-success { background: var(--success-bg); color: var(--success-fg); border-color: #B8DEC7; }
-
-    /* Question nav dots */
-    .dot-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 14px;
-    }
-    .q-dot {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--on-surface-muted);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .q-dot.answered { background: var(--primary-container); color: var(--primary); border-color: var(--primary); }
-    .q-dot.current { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
-    .q-dot.locked { background: #E9EDF3; color: #8A96A6; border-style: dashed; }
-
-    /* Integrity badge */
-    .badge-card {
-      background: linear-gradient(135deg, #F3F8FF 0%, #E7F0FD 100%);
-      border: 1.5px solid var(--primary);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin: 14px 0;
-    }
-    .integrity-code {
-      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: var(--primary);
-      background: #FFFFFF;
-      border: 1px dashed var(--primary);
-      border-radius: 10px;
-      padding: 8px 12px;
-      display: inline-block;
-      margin-top: 6px;
-    }
-
-    /* Review list */
-    .review-item {
-      border-top: 1px solid var(--border);
-      padding: 12px 0;
-    }
-    .review-item:first-child { border-top: none; }
-
-    /* Anti-cheat Warning Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(27, 36, 48, 0.56);
-      backdrop-filter: blur(4px);
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-    .modal-box {
-      background: #FFFFFF;
-      border: 2px solid #B33434;
-      border-radius: var(--radius);
-      max-width: 420px;
-      width: 100%;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
-      text-align: center;
-    }
-
-    /* Footer */
-    .site-footer {
-      border-top: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.9);
-      padding: 12px 16px;
-      text-align: center;
-      font-size: 12.5px;
-      color: var(--on-surface-muted);
-    }
-    .footer-brand {
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .hidden { display: none !important; }
-
-    .spacer-top { margin-top: 14px; }
-    .split-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    /* Print styling */
-    @media print {
-      .site-header { position: static; }
-      .btn, #warning-modal, .dot-strip, #tts-controls { display: none !important; }
-      .card { box-shadow: none; border-color: #BCCAD9; }
-      .wm-item { opacity: 0.09; color: #333333; }
-    }
-  </style>
+  }
+</style>
 </head>
 <body>
-  <div id="watermark-layer" aria-hidden="true"></div>
+  <div id="watermarkLayer" class="watermark-layer" aria-hidden="true"></div>
 
   <div class="app-shell">
-    <header class="site-header">
-      <div class="header-inner">
-        <div class="brand-group">
-          <div class="brand-badge" id="brand-monogram">SP</div>
-          <div>
-            <div class="brand-title" id="brand-tuition">Study Point</div>
-            <div class="brand-sub" id="brand-contact">Varsha Miss • Mob: 9604143828</div>
-          </div>
-        </div>
-        <div class="header-pills">
-          <span class="pill hidden" id="hdr-subject-pill"></span>
-          <span class="pill hidden" id="hdr-mode-pill"></span>
-          <span class="pill pill-warn hidden" id="hdr-violation-pill">Violations: 0</span>
-        </div>
-      </div>
+    <header class="brand-header">
+      <p id="brandTitle" class="brand-name">Study Point</p>
+      <p id="brandSub" class="brand-sub">Varsha Miss • Mob: 9604143828</p>
     </header>
 
-    <main>
-      <!-- VIEW 1: Empty / Error / Decoder Info -->
-      <section id="view-empty" class="card">
-        <h1 id="empty-title">Practice Quiz Portal</h1>
-        <p class="muted" id="empty-msg">
-          Open the exact test link shared by <strong>Varsha Miss</strong> on WhatsApp to start your practice paper. Everything decodes privately inside your phone's browser with zero server storage.
-        </p>
-        <div id="empty-error-box" class="notice notice-danger hidden"></div>
-        <div class="card-soft spacer-top">
-          <h2>How Student Links Work</h2>
-          <ul class="rules-list">
-            <li>Links follow the format <code>https://your-site/quiz/#&lt;encoded-data&gt;</code>.</li>
-            <li>The question data after <code>#</code> stays on your device browser and is never uploaded.</li>
-            <li>Keep your screen active during Strict Mode tests to avoid tab-switch warnings.</li>
-          </ul>
-        </div>
-        <div class="btn-row spacer-top">
-          <button type="button" class="btn btn-primary" id="btn-load-demo">Load Sample Test (Preview)</button>
-          <a class="btn btn-outline" id="btn-contact-wa" href="https://wa.me/919604143828" target="_blank" rel="noopener noreferrer">Contact on WhatsApp</a>
-        </div>
-      </section>
+    <div id="decodeErrorBox" class="error-banner hidden" role="alert"></div>
+    <div id="appRoot"></div>
 
-      <!-- VIEW 2: Welcome / Pre-Quiz Briefing -->
-      <section id="view-welcome" class="card hidden">
-        <div class="split-row">
-          <div>
-            <div class="pill" id="w-class-pill">Practice Test</div>
-            <h1 class="spacer-top" id="w-title">Test Title</h1>
-            <p class="muted" id="w-subtitle"></p>
-          </div>
-        </div>
-
-        <div class="meta-grid">
-          <div class="meta-box">
-            <div class="meta-label">Questions</div>
-            <div class="meta-val" id="w-qcount">0</div>
-          </div>
-          <div class="meta-box">
-            <div class="meta-label">Total Marks</div>
-            <div class="meta-val" id="w-marks">0</div>
-          </div>
-          <div class="meta-box">
-            <div class="meta-label">Timer</div>
-            <div class="meta-val" id="w-timer">Untimed</div>
-          </div>
-          <div class="meta-box">
-            <div class="meta-label">Voice Read-Aloud</div>
-            <div class="meta-val" id="w-tts-status">Disabled by Teacher</div>
-          </div>
-        </div>
-
-        <div class="card-soft">
-          <h2>Rules &amp; Instructions</h2>
-          <ul class="rules-list" id="w-rules-list"></ul>
-        </div>
-
-        <div class="spacer-top">
-          <label class="field-label" for="student-name-input">Enter Your Full Name (required for result badge)</label>
-          <input type="text" id="student-name-input" placeholder="e.g., Aarav Sharma" maxlength="60" autocomplete="name" />
-        </div>
-        <div id="w-validation-msg" class="notice notice-warn hidden">Please enter your full name before starting the test.</div>
-
-        <div class="btn-row spacer-top">
-          <button type="button" class="btn btn-primary" id="btn-start-quiz">Start Practice Test</button>
-        </div>
-      </section>
-
-      <!-- VIEW 3: Active Quiz -->
-      <section id="view-quiz" class="hidden">
-        <div class="card" id="quiz-card">
-          <div class="quiz-topbar">
-            <div>
-              <strong id="q-counter">Question 1 of 1</strong>
-              <span class="pill" id="q-marks-pill" style="margin-left:6px;">1 mark</span>
-              <span class="pill hidden" id="q-type-pill" style="margin-left:4px;"></span>
-            </div>
-            <div class="header-pills">
-              <span class="pill" id="q-elapsed-pill">00:00</span>
-              <span class="pill pill-warn hidden" id="q-timer-pill">60s</span>
-            </div>
-          </div>
-
-          <div class="progress-track" title="Question progress">
-            <div class="progress-fill" id="q-progress-fill"></div>
-          </div>
-          <div class="progress-track hidden" style="margin-top:6px; height:5px;" id="q-timer-track" title="Time left for this question">
-            <div class="progress-fill" id="q-timer-fill" style="width:100%;"></div>
-          </div>
-
-          <!-- Teacher-gated TTS controls (only rendered when allowTts === true) -->
-          <div id="tts-controls" class="btn-row spacer-top hidden">
-            <button type="button" class="btn btn-soft btn-sm" id="btn-tts-speak">Read Question Aloud</button>
-            <button type="button" class="btn btn-outline btn-sm hidden" id="btn-tts-stop">Stop Voice</button>
-            <span class="muted" id="tts-note" style="font-size:12px;">Teacher enabled voice support</span>
-          </div>
-
-          <div id="q-protected" class="protected-area">
-            <div class="question-text" id="q-text"></div>
-            <div id="q-options" class="options-list"></div>
-          </div>
-
-          <div id="q-written-wrap" class="hidden spacer-top">
-            <label class="field-label" for="q-written-input">Your Answer</label>
-            <textarea id="q-written-input" placeholder="Write your answer here..."></textarea>
-            <div class="muted hidden" id="q-paste-hint" style="font-size:12px; margin-top:4px;">Paste is disabled in Strict Mode.</div>
-          </div>
-
-          <div id="q-locked-notice" class="notice notice-warn hidden">
-            Time expired for this question. Your response is locked—tap Next to continue.
-          </div>
-
-          <div class="split-row spacer-top" style="padding-top: 8px; border-top: 1px solid var(--border);">
-            <button type="button" class="btn btn-outline" id="btn-prev">Previous</button>
-            <div class="btn-row">
-              <button type="button" class="btn btn-primary" id="btn-next">Next Question</button>
-              <button type="button" class="btn btn-danger hidden" id="btn-submit">Submit Test</button>
-            </div>
-          </div>
-
-          <div class="dot-strip" id="q-dots"></div>
-        </div>
-      </section>
-
-      <!-- VIEW 4: Result & Tamper-Evident Badge -->
-      <section id="view-result" class="card hidden">
-        <div class="split-row">
-          <div>
-            <span class="pill" id="r-status-pill">Completed</span>
-            <h1 class="spacer-top" id="r-heading">Test Submitted</h1>
-            <p class="muted" id="r-student-line"></p>
-          </div>
-        </div>
-
-        <div class="badge-card">
-          <div class="meta-label">Tamper-Evident Result Badge • Study Point</div>
-          <div class="meta-grid" style="margin-bottom:8px;">
-            <div class="meta-box" style="background:#FFFFFF;">
-              <div class="meta-label">Score</div>
-              <div class="meta-val" id="r-score">—</div>
-            </div>
-            <div class="meta-box" style="background:#FFFFFF;">
-              <div class="meta-label">Time Taken</div>
-              <div class="meta-val" id="r-time">00:00</div>
-            </div>
-            <div class="meta-box" style="background:#FFFFFF;">
-              <div class="meta-label">Tab Violations</div>
-              <div class="meta-val" id="r-violations">0</div>
-            </div>
-            <div class="meta-box" style="background:#FFFFFF;">
-              <div class="meta-label">Time Away</div>
-              <div class="meta-val" id="r-away">0s</div>
-            </div>
-          </div>
-          <div class="meta-label">Integrity Verification Code</div>
-          <div class="integrity-code" id="r-code">SP-0000-0000</div>
-          <p class="muted" style="font-size:12px; margin:8px 0 0;" id="r-timestamp"></p>
-          <p class="muted" style="font-size:11.5px; margin:4px 0 0; word-break:break-all;" id="r-digest-preview"></p>
-        </div>
-
-        <div id="r-submit-note" class="notice notice-info hidden"></div>
-
-        <div class="btn-row spacer-top">
-          <a class="btn btn-whatsapp" id="btn-share-wa" href="#" target="_blank" rel="noopener noreferrer">Send Result to WhatsApp</a>
-          <button type="button" class="btn btn-soft" id="btn-copy-result">Copy Result Code</button>
-          <button type="button" class="btn btn-outline" id="btn-print-result">Print / Save PDF</button>
-        </div>
-        <div id="r-copy-toast" class="notice notice-success hidden">Result summary copied. Paste it into Varsha Miss's WhatsApp chat.</div>
-
-        <div class="card-soft spacer-top" id="r-review-card">
-          <h2>Response Summary</h2>
-          <div id="r-review-list"></div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <span class="footer-brand" id="footer-brand">Study Point • Varsha Miss • Mob: 9604143828</span>
-      <div style="font-size:11.5px; margin-top:2px;">Offline Zero-Server Quiz Viewer • Decoded privately in your browser</div>
-    </footer>
+    <p id="footerBranding" class="footer-note">Study Point • Varsha Miss • Mob: 9604143828 • Viewer v2.1</p>
   </div>
 
-  <!-- Anti-Cheat Violation Modal -->
-  <div id="warning-modal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="wm-title">
-    <div class="modal-box">
-      <div class="pill pill-danger" id="wm-count-pill">Warning 1 of 2</div>
-      <h2 id="wm-title" class="spacer-top" style="color:#8E2424;">Focus Left the Test Screen</h2>
-      <p class="muted" id="wm-desc">
-        Switching apps, opening Google/AI tabs, or using split-screen is recorded in your result badge. Exceeding the teacher's warning limit will auto-submit your test.
-      </p>
-      <div class="btn-row" style="justify-content:center; margin-top:14px;">
-        <button type="button" class="btn btn-danger" id="btn-resume-quiz">Return to Test</button>
+  <div id="violationModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 style="color: var(--danger);">Strict Mode Warning</h3>
+      <p id="violationModalText" class="muted" style="color: var(--on-surface); font-size: 14px;"></p>
+      <div class="btn-row">
+        <button id="violationDismissBtn" class="btn-primary" type="button">Return to Test</button>
       </div>
     </div>
   </div>
 
-  <script>
-  (function () {
-    "use strict";
+<script>
+(function () {
+  "use strict";
 
-    // Default marketing branding (editable via payload.branding)
-    const DEFAULT_BRAND = {
-      tuitionName: "Study Point",
-      teacherName: "Varsha Miss",
-      phone: "9604143828"
-    };
+  // -------------------------------------------------------------------------
+  // Default Branding & Sample Demo Quiz (uses Rudraksha Ugale, Anvita Ugale, Varsha Miss)
+  // -------------------------------------------------------------------------
+  var DEFAULT_BRANDING = {
+    tuitionName: "Study Point",
+    teacherName: "Varsha Miss",
+    phone: "9604143828"
+  };
 
-    // Built-in sample quiz strictly for teacher preview when no #payload hash is present
-    const DEMO_QUIZ = {
-      id: "SP-DEMO-101",
-      title: "Sample Science & Math Practice",
-      className: "Class 10",
-      subject: "Science & Algebra",
-      chapter: "Mixed Revision",
-      date: "Practice Set",
-      allowTts: true,
-      strictMode: true,
-      maxTabWarnings: 2,
-      perQuestionSeconds: 45,
-      shuffleQuestions: true,
-      shuffleOptions: true,
-      branding: {
-        tuitionName: "Study Point",
-        teacherName: "Varsha Miss",
-        phone: "9604143828"
+  var DEMO_QUIZ = {
+    id: "SP-DEMO-SET-A",
+    title: "Sample Mixed-Format Practice Test",
+    className: "Class 6",
+    subject: "General Studies",
+    chapter: "Sample Demo (All Formats)",
+    date: "2026-12-23",
+    allowTts: true,
+    strictMode: false,
+    maxTabWarnings: 3,
+    perQuestionSeconds: 0,
+    shuffleQuestions: false,
+    shuffleOptions: true,
+    branding: {
+      tuitionName: DEFAULT_BRANDING.tuitionName,
+      teacherName: DEFAULT_BRANDING.teacherName,
+      phone: DEFAULT_BRANDING.phone
+    },
+    questions: [
+      {
+        id: "q1",
+        type: "mcq",
+        marks: 1,
+        pageRef: "Sample",
+        question: "Which planet is known as the Red Planet?",
+        options: ["Venus", "Mars", "Jupiter", "Saturn"],
+        correctIndex: 1
       },
-      questions: [
-        {
-          id: "q1",
-          type: "mcq",
-          marks: 1,
-          question: "Which chemical formula represents sodium carbonate (washing soda base)?",
-          options: ["NaHCO3", "Na2CO3", "NaOH", "NaCl"],
-          correctIndex: 1
-        },
-        {
-          id: "q2",
-          type: "mcq",
-          marks: 1,
-          question: "What is the SI unit of electrical resistance?",
-          options: ["Ampere", "Volt", "Ohm", "Watt"],
-          correctIndex: 2
-        },
-        {
-          id: "q3",
-          type: "mcq",
-          marks: 2,
-          question: "If 3x + 5 = 20, what is the value of x?",
-          options: ["3", "4", "5", "6"],
-          correctIndex: 2
-        },
-        {
-          id: "q4",
-          type: "short",
-          marks: 2,
-          question: "State one practical difference between a concave mirror and a convex mirror."
-        }
-      ]
-    };
-
-    // Application state
-    const state = {
-      brand: { ...DEFAULT_BRAND },
-      quiz: null,
-      questions: [],
-      answers: {},         // keyed by q.id -> option originalIndex (number) or string
-      locked: {},          // keyed by q.id -> true if timer expired
-      currentIndex: 0,
-      studentName: "",
-      startedAtMs: 0,
-      submittedAtMs: 0,
-      submitted: false,
-      submitReason: "manual",
-      violations: 0,
-      awayMs: 0,
-      blurStartedAtMs: 0,
-      lastViolationAtMs: 0,
-      elapsedTimerId: null,
-      questionTimerId: null,
-      questionRemainingSec: 0,
-      remainingByQ: {},
-      ttsSupported: typeof window.speechSynthesis !== "undefined",
-      antiCheatActive: false,
-      lastResultText: ""
-    };
-
-    // Element helper
-    const $ = (id) => document.getElementById(id);
-
-    function applyBranding(b) {
-      const tuition = (b && (b.tuitionName || b.tuition || b.name)) ? String(b.tuitionName || b.tuition || b.name).trim() : DEFAULT_BRAND.tuitionName;
-      const teacher = (b && (b.teacherName || b.teacher)) ? String(b.teacherName || b.teacher).trim() : DEFAULT_BRAND.teacherName;
-      const phone = (b && (b.phone || b.mobile || b.contact)) ? String(b.phone || b.mobile || b.contact).trim() : DEFAULT_BRAND.phone;
-
-      state.brand = { tuitionName: tuition, teacherName: teacher, phone: phone };
-
-      const line = `${tuition} • ${teacher} • Mob: ${phone}`;
-      const words = tuition.split(/\s+/).filter(Boolean);
-      const monogram = words.length >= 2 ? (words[0][0] + words[1][0]).toUpperCase() : tuition.slice(0, 2).toUpperCase();
-
-      $("brand-monogram").textContent = monogram || "SP";
-      $("brand-tuition").textContent = tuition;
-      $("brand-contact").textContent = `${teacher} • Mob: ${phone}`;
-      $("footer-brand").textContent = line;
-      document.title = `${tuition} — Practice Quiz Viewer`;
-
-      const cleanDigits = phone.replace(/\D/g, "");
-      const waDigits = cleanDigits.length === 10 ? "91" + cleanDigits : cleanDigits;
-      $("btn-contact-wa").href = waDigits ? `https://wa.me/${waDigits}` : "https://wa.me/919604143828";
-
-      // Rebuild watermark grid
-      const wm = $("watermark-layer");
-      wm.textContent = "";
-      for (let i = 0; i < 40; i++) {
-        const span = document.createElement("span");
-        span.className = "wm-item";
-        span.textContent = line;
-        wm.appendChild(span);
-      }
-    }
-
-    // Strict Base64url -> Uint8Array
-    function base64UrlToBytes(input) {
-      let s = input.trim().replace(/-/g, "+").replace(/_/g, "/");
-      const pad = s.length % 4;
-      if (pad === 2) s += "==";
-      else if (pad === 3) s += "=";
-      else if (pad === 1) throw new Error("Invalid Base64url payload length.");
-      const bin = atob(s);
-      const out = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-      return out;
-    }
-
-    // Decode GZIP + Base64url JSON using browser DecompressionStream (with plain-JSON fallback guard)
-    async function decodePayloadFromHash(rawHash) {
-      const cleaned = rawHash.replace(/^#/, "").trim();
-      if (!cleaned) return null;
-
-      // Support optional prefixes like "#data=..." or "#quiz=..."
-      let token = cleaned;
-      if (/^(data|quiz|p|q)=/i.test(token)) {
-        token = token.replace(/^(data|quiz|p|q)=/i, "");
-      }
-      token = decodeURIComponent(token);
-
-      const bytes = base64UrlToBytes(token);
-
-      // Check GZIP magic header (0x1f 0x8b)
-      if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
-        if (typeof DecompressionStream === "undefined") {
-          throw new Error("Your browser is too old to decompress GZIP test links. Please open this link in updated Chrome, Safari, Firefox, or Edge.");
-        }
-        const ds = new DecompressionStream("gzip");
-        const stream = new Blob([bytes]).stream().pipeThrough(ds);
-        const text = await new Response(stream).text();
-        return JSON.parse(text);
-      }
-
-      // Fallback if teacher generated an uncompressed Base64url JSON string
-      const fallbackText = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-      return JSON.parse(fallbackText);
-    }
-
-    // Normalize varied JSON shapes generated by Tuition Studio
-    function normalizeQuiz(raw) {
-      if (!raw || typeof raw !== "object") throw new Error("Test payload is not a valid object.");
-      const rawQuestions = Array.isArray(raw.questions) ? raw.questions : (Array.isArray(raw.items) ? raw.items : []);
-      if (!rawQuestions.length) throw new Error("No questions found in this test link.");
-
-      const cfg = raw.config || raw.antiCheat || raw.settings || {};
-
-      const normBool = (val, fallback) => {
-        if (typeof val === "boolean") return val;
-        if (val === 1 || val === "true") return true;
-        if (val === 0 || val === "false") return false;
-        return fallback;
-      };
-
-      const normInt = (val, fallback, min, max) => {
-        const n = parseInt(val, 10);
-        if (Number.isNaN(n)) return fallback;
-        return Math.min(max, Math.max(min, n));
-      };
-
-      const questions = rawQuestions.map((q, idx) => {
-        const qText = String(q.question || q.text || q.prompt || "").trim();
-        const opts = Array.isArray(q.options) ? q.options.map((o) => String(o)) : [];
-        const rawType = String(q.type || (opts.length >= 2 ? "mcq" : "short")).toLowerCase();
-        const type = opts.length >= 2 ? "mcq" : (rawType.includes("long") ? "long" : "short");
-
-        let correctIndex = null;
-        if (typeof q.correctIndex === "number" && q.correctIndex >= 0 && q.correctIndex < opts.length) {
-          correctIndex = q.correctIndex;
-        } else if (typeof q.answerIndex === "number" && q.answerIndex >= 0 && q.answerIndex < opts.length) {
-          correctIndex = q.answerIndex;
-        } else if (typeof q.answer === "number" && q.answer >= 0 && q.answer < opts.length) {
-          correctIndex = q.answer;
-        }
-
-        const rawMarks = Number(q.marks);
-        const marks = (!Number.isNaN(rawMarks) && rawMarks > 0) ? rawMarks : 1;
-
-        return {
-          id: String(q.id || `q_${idx + 1}`),
-          type,
-          marks,
-          question: qText || `(Question ${idx + 1})`,
-          options: opts.map((label, origIdx) => ({ label, origIdx })),
-          correctIndex
-        };
-      });
-
-      const allowTts = normBool(raw.allowTts ?? raw.allow_tts ?? cfg.allowTts ?? cfg.allow_tts, false);
-      const strictMode = normBool(raw.strictMode ?? raw.strict_mode ?? cfg.strictMode ?? cfg.strict_mode, true);
-      const maxTabWarnings = normInt(raw.maxTabWarnings ?? raw.max_tab_warnings ?? cfg.maxTabWarnings ?? cfg.maxWarnings, 2, 1, 10);
-      const perQuestionSeconds = normInt(raw.perQuestionSeconds ?? raw.per_question_seconds ?? cfg.perQuestionSeconds ?? raw.questionTimerSec, 0, 0, 900);
-      const shuffleQuestions = normBool(raw.shuffleQuestions ?? cfg.shuffleQuestions, false);
-      const shuffleOptions = normBool(raw.shuffleOptions ?? cfg.shuffleOptions, false);
-
-      return {
-        id: String(raw.id || raw.testId || "SP-TEST"),
-        title: String(raw.title || raw.name || "Practice Test"),
-        className: String(raw.className || raw.grade || ""),
-        subject: String(raw.subject || ""),
-        chapter: String(raw.chapter || raw.topic || ""),
-        date: String(raw.date || ""),
-        branding: raw.branding || {
-          tuitionName: raw.tuitionName || DEFAULT_BRAND.tuitionName,
-          teacherName: raw.teacherName || DEFAULT_BRAND.teacherName,
-          phone: raw.phone || raw.contact || DEFAULT_BRAND.phone
-        },
-        allowTts,
-        strictMode,
-        maxTabWarnings,
-        perQuestionSeconds,
-        shuffleQuestions,
-        shuffleOptions,
-        questions
-      };
-    }
-
-    function shuffleCopy(arr) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        const tmp = a[i];
-        a[i] = a[j];
-        a[j] = tmp;
-      }
-      return a;
-    }
-
-    function formatMMSS(totalSec) {
-      const s = Math.max(0, Math.floor(totalSec));
-      const m = Math.floor(s / 60);
-      const rem = s % 60;
-      return String(m).padStart(2, "0") + ":" + String(rem).padStart(2, "0");
-    }
-
-    function showSection(name) {
-      ["view-empty", "view-welcome", "view-quiz", "view-result"].forEach((id) => {
-        $(id).classList.toggle("hidden", id !== name);
-      });
-    }
-
-    function loadQuizIntoWelcome(quiz) {
-      state.quiz = quiz;
-      applyBranding(quiz.branding);
-
-      // Prepare questions and options respecting shuffle settings
-      let qs = quiz.questions.map((q) => ({
-        ...q,
-        options: quiz.shuffleOptions && q.type === "mcq" ? shuffleCopy(q.options) : q.options.slice()
-      }));
-      if (quiz.shuffleQuestions) qs = shuffleCopy(qs);
-      state.questions = qs;
-
-      const totalMarks = qs.reduce((sum, q) => sum + q.marks, 0);
-
-      $("w-title").textContent = quiz.title;
-      const metaParts = [quiz.className, quiz.subject, quiz.chapter, quiz.date].filter(Boolean);
-      $("w-subtitle").textContent = metaParts.join(" • ") || "Student Practice Paper";
-      $("w-class-pill").textContent = quiz.className && quiz.subject ? `${quiz.className} • ${quiz.subject}` : (quiz.subject || "Practice Test");
-      $("w-qcount").textContent = String(qs.length);
-      $("w-marks").textContent = String(totalMarks);
-      $("w-timer").textContent = quiz.perQuestionSeconds > 0 ? `${quiz.perQuestionSeconds}s / question` : "No per-Q limit";
-      $("w-tts-status").textContent = quiz.allowTts ? "Enabled by Teacher" : "Disabled by Teacher";
-
-      const hdrSub = $("hdr-subject-pill");
-      if (quiz.subject || quiz.className) {
-        hdrSub.textContent = [quiz.className, quiz.subject].filter(Boolean).join(" • ");
-        hdrSub.classList.remove("hidden");
-      } else {
-        hdrSub.classList.add("hidden");
-      }
-
-      const hdrMode = $("hdr-mode-pill");
-      if (quiz.strictMode) {
-        hdrMode.textContent = "Strict Mode";
-        hdrMode.className = "pill pill-warn";
-      } else {
-        hdrMode.textContent = "Practice Mode";
-        hdrMode.className = "pill";
-      }
-
-      // Build rules list cleanly via DOM
-      const ul = $("w-rules-list");
-      ul.textContent = "";
-      const rules = [];
-      if (quiz.strictMode) {
-        rules.push(`Strict Mode is ON: switching tabs, minimizing the browser, or opening Google/AI apps triggers a warning. After ${quiz.maxTabWarnings} warning${quiz.maxTabWarnings > 1 ? "s" : ""}, your test auto-submits.`);
-        rules.push("Text selection, long-press menus, copying, and pasting are disabled during the test.");
-      } else {
-        rules.push("Self-practice mode: take your time and review carefully before submitting.");
-      }
-      if (quiz.perQuestionSeconds > 0) {
-        rules.push(`Each question has a ${quiz.perQuestionSeconds}-second timer. When time expires, that question locks automatically.`);
-      }
-      if (quiz.shuffleQuestions || quiz.shuffleOptions) {
-        rules.push("Question/option order is shuffled for each student attempt.");
-      }
-      if (quiz.allowTts) {
-        rules.push("Voice Read-Aloud (TTS) is enabled by your teacher.");
-      } else {
-        rules.push("Voice Read-Aloud (TTS) is turned off for this test.");
-      }
-      rules.push("At the end, share your tamper-evident Result Badge directly to Varsha Miss on WhatsApp.");
-      rules.forEach((txt) => {
-        const li = document.createElement("li");
-        li.textContent = txt;
-        ul.appendChild(li);
-      });
-
-      showSection("view-welcome");
-    }
-
-    // Teacher-gated TTS helpers
-    function stopTts() {
-      if (state.ttsSupported) {
-        try { window.speechSynthesis.cancel(); } catch (_) {}
-      }
-      $("btn-tts-stop").classList.add("hidden");
-    }
-
-    function speakCurrentQuestion() {
-      // Strictly respect teacher control flag
-      if (!state.quiz || !state.quiz.allowTts || !state.ttsSupported) return;
-      const q = state.questions[state.currentIndex];
-      if (!q) return;
-
-      stopTts();
-      const parts = [`Question ${state.currentIndex + 1}. ${q.question}`];
-      if (q.type === "mcq" && q.options.length) {
-        q.options.forEach((opt, i) => {
-          parts.push(`Option ${String.fromCharCode(65 + i)}: ${opt.label}`);
-        });
-      }
-      const utter = new SpeechSynthesisUtterance(parts.join(". "));
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const preferred = voices.find((v) => /en[-_]IN/i.test(v.lang)) || voices.find((v) => /^en/i.test(v.lang));
-      if (preferred) utter.voice = preferred;
-      utter.rate = 0.95;
-      utter.onend = () => $("btn-tts-stop").classList.add("hidden");
-      utter.onerror = () => $("btn-tts-stop").classList.add("hidden");
-      $("btn-tts-stop").classList.remove("hidden");
-      window.speechSynthesis.speak(utter);
-    }
-
-    // Save current descriptive answer
-    function persistWrittenIfVisible() {
-      const q = state.questions[state.currentIndex];
-      if (q && q.type !== "mcq" && !state.locked[q.id]) {
-        state.answers[q.id] = $("q-written-input").value;
-      }
-    }
-
-    function renderDots() {
-      const strip = $("q-dots");
-      strip.textContent = "";
-      state.questions.forEach((q, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "q-dot";
-        const val = state.answers[q.id];
-        const hasAns = (typeof val === "number") || (typeof val === "string" && val.trim().length > 0);
-        if (state.locked[q.id]) btn.classList.add("locked");
-        if (hasAns) btn.classList.add("answered");
-        if (idx === state.currentIndex) btn.classList.add("current");
-        btn.textContent = String(idx + 1);
-        btn.setAttribute("aria-label", `Go to question ${idx + 1}`);
-        btn.addEventListener("click", () => {
-          persistWrittenIfVisible();
-          stopTts();
-          state.currentIndex = idx;
-          renderQuestion();
-        });
-        strip.appendChild(btn);
-      });
-    }
-
-    function stopQuestionTimer() {
-      if (state.questionTimerId) {
-        clearInterval(state.questionTimerId);
-        state.questionTimerId = null;
-      }
-    }
-
-    function startQuestionTimerIfNeeded() {
-      stopQuestionTimer();
-      const limit = state.quiz.perQuestionSeconds;
-      const q = state.questions[state.currentIndex];
-      const timerPill = $("q-timer-pill");
-      const timerTrack = $("q-timer-track");
-      const timerFill = $("q-timer-fill");
-
-      if (!limit || limit <= 0 || state.submitted) {
-        timerPill.classList.add("hidden");
-        timerTrack.classList.add("hidden");
-        return;
-      }
-
-      timerPill.classList.remove("hidden");
-      timerTrack.classList.remove("hidden");
-
-      if (state.locked[q.id]) {
-        timerPill.textContent = "Locked";
-        timerPill.className = "pill pill-danger";
-        timerFill.style.width = "0%";
-        return;
-      }
-
-      if (typeof state.remainingByQ[q.id] !== "number") {
-        state.remainingByQ[q.id] = limit;
-      }
-      state.questionRemainingSec = state.remainingByQ[q.id];
-      const updateBar = () => {
-        timerPill.textContent = `${state.questionRemainingSec}s`;
-        const pct = Math.max(0, (state.questionRemainingSec / limit) * 100);
-        timerFill.style.width = pct + "%";
-        timerFill.classList.toggle("timer-warn", pct <= 45 && pct > 20);
-        timerFill.classList.toggle("timer-urgent", pct <= 20);
-        timerPill.className = pct <= 20 ? "pill pill-danger" : (pct <= 45 ? "pill pill-warn" : "pill");
-      };
-      updateBar();
-
-      state.questionTimerId = setInterval(() => {
-        if (state.submitted) { stopQuestionTimer(); return; }
-        state.questionRemainingSec -= 1;
-        state.remainingByQ[q.id] = Math.max(0, state.questionRemainingSec);
-        if (state.questionRemainingSec <= 0) {
-          stopQuestionTimer();
-          persistWrittenIfVisible();
-          state.locked[q.id] = true;
-          updateBar();
-          if (state.currentIndex < state.questions.length - 1) {
-            state.currentIndex += 1;
-            renderQuestion();
-          } else {
-            renderQuestion();
+      {
+        id: "q2",
+        type: "true_false",
+        marks: 1,
+        pageRef: "Sample",
+        question: "Water freezes at 0°C under normal atmospheric pressure.",
+        correctIndex: 0
+      },
+      {
+        id: "q3",
+        type: "fill_blank",
+        marks: 2,
+        pageRef: "Sample",
+        question: "Rudraksha Ugale placed ____ pencils and Anvita Ugale placed ____ notebooks neatly on the desk.",
+        blanks: 2,
+        answers: ["five", "three"]
+      },
+      {
+        id: "q4",
+        type: "match_pairs",
+        marks: 4,
+        pageRef: "Sample",
+        question: "Match each physical quantity in Column A with its SI unit in Column B.",
+        columnA: ["Force", "Power", "Energy", "Electric Current"],
+        columnB: ["Newton", "Watt", "Joule", "Ampere"],
+        correctPairs: [0, 1, 2, 3]
+      },
+      {
+        id: "q5",
+        type: "unseen_passage",
+        title: "Morning Study Routine",
+        pageRef: "Reading",
+        passage: "Every morning at 7:00 AM, Rudraksha Ugale and Anvita Ugale sit quietly at their study table for revision. They read their notes carefully, write one short summary in their own words, and ask Varsha Miss whenever they need help with a difficult problem. Consistent daily practice helps them remember concepts clearly without stress.",
+        subQuestions: [
+          {
+            id: "q5a",
+            type: "one_word",
+            marks: 1,
+            question: "At what time do Rudraksha and Anvita begin their morning revision? (Format: 7:00)",
+            answers: ["7:00", "7:00 am"]
+          },
+          {
+            id: "q5b",
+            type: "mcq",
+            marks: 1,
+            question: "Whom do they ask when they need help with a difficult problem?",
+            options: ["Varsha Miss", "A neighbour", "Nobody", "A shopkeeper"],
+            correctIndex: 0
           }
+        ]
+      }
+    ]
+  };
+
+  // -------------------------------------------------------------------------
+  // Pure-JS SHA-256 fallback (used only if crypto.subtle is unavailable, e.g., file://)
+  // -------------------------------------------------------------------------
+  function sha256FallbackHex(str) {
+    var bytes = new TextEncoder().encode(str);
+    function rrot(n, x) { return (x >>> n) | (x << (32 - n)); }
+    var K = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var bitLen = bytes.length * 8;
+    var paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+    var buf = new Uint8Array(paddedLen);
+    buf.set(bytes);
+    buf[bytes.length] = 0x80;
+    var view = new DataView(buf.buffer);
+    view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+    view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+    var W = new Uint32Array(64);
+    for (var offset = 0; offset < paddedLen; offset += 64) {
+      for (var t = 0; t < 16; t++) W[t] = view.getUint32(offset + t * 4, false);
+      for (var t2 = 16; t2 < 64; t2++) {
+        var s0 = rrot(7, W[t2 - 15]) ^ rrot(18, W[t2 - 15]) ^ (W[t2 - 15] >>> 3);
+        var s1 = rrot(17, W[t2 - 2]) ^ rrot(19, W[t2 - 2]) ^ (W[t2 - 2] >>> 10);
+        W[t2] = (W[t2 - 16] + s0 + W[t2 - 7] + s1) >>> 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (var j = 0; j < 64; j++) {
+        var S1 = rrot(6, e) ^ rrot(11, e) ^ rrot(25, e);
+        var ch = (e & f) ^ ((~e) & g);
+        var temp1 = (h + S1 + ch + K[j] + W[j]) >>> 0;
+        var S0 = rrot(2, a) ^ rrot(13, a) ^ rrot(22, a);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0; d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    var out = "";
+    for (var k = 0; k < 8; k++) out += ("00000000" + H[k].toString(16)).slice(-8);
+    return out;
+  }
+
+  async function computeSha256Hex(str) {
+    try {
+      if (window.crypto && window.crypto.subtle) {
+        var data = new TextEncoder().encode(str);
+        var digest = await window.crypto.subtle.digest("SHA-256", data);
+        var arr = new Uint8Array(digest);
+        var hex = "";
+        for (var i = 0; i < arr.length; i++) {
+          hex += ("0" + arr[i].toString(16)).slice(-2);
+        }
+        return hex;
+      }
+    } catch (_) {
+      // Fallback below
+    }
+    return sha256FallbackHex(str);
+  }
+
+  // -------------------------------------------------------------------------
+  // Payload Decoding: Supports legacy #H4sI... (GZIP) + new #v2.<raw-deflate>
+  // -------------------------------------------------------------------------
+  function cleanBase64Url(raw) {
+    var s = String(raw || "")
+      .replace(/[\s\u200B-\u200D\uFEFF]+/g, "")
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+    var pad = s.length % 4;
+    if (pad === 2) s += "==";
+    else if (pad === 3) s += "=";
+    else if (pad === 1) throw new Error("Truncated Base64url payload length.");
+    return s;
+  }
+
+  function base64UrlToBytes(b64u) {
+    var bin = atob(cleanBase64Url(b64u));
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function decompressBytes(bytes, format) {
+    if (typeof DecompressionStream === "undefined" || typeof ReadableStream === "undefined") {
+      throw new Error("This browser does not support built-in decompression. Open this link in the latest Chrome.");
+    }
+    var source = new ReadableStream({
+      start: function (controller) {
+        controller.enqueue(bytes);
+        controller.close();
+      }
+    });
+    var reader = source.pipeThrough(new DecompressionStream(format)).getReader();
+    var chunks = [];
+    var totalLen = 0;
+    while (true) {
+      var part = await reader.read();
+      if (part.done) break;
+      if (part.value) {
+        chunks.push(part.value);
+        totalLen += part.value.byteLength;
+      }
+    }
+    var merged = new Uint8Array(totalLen);
+    var offset = 0;
+    for (var i = 0; i < chunks.length; i++) {
+      merged.set(chunks[i], offset);
+      offset += chunks[i].byteLength;
+    }
+    return new TextDecoder("utf-8").decode(merged);
+  }
+
+  function extractHashToken(rawHashOrUrl) {
+    var txt = String(rawHashOrUrl || "").trim();
+    var hashPos = txt.indexOf("#");
+    if (hashPos >= 0) txt = txt.slice(hashPos + 1);
+    txt = txt.replace(/^\/+/, "").trim();
+    if (/^(?:data|quiz)=/i.test(txt)) {
+      txt = txt.replace(/^(?:data|quiz)=/i, "");
+    }
+    if (txt.indexOf("%") >= 0) {
+      try { txt = decodeURIComponent(txt); } catch (_) {}
+    }
+    return txt.replace(/[\s\u200B-\u200D\uFEFF]+/g, "").replace(/[.,;:!?)]+$/, "");
+  }
+
+  async function decodePayloadString(rawHashOrUrl) {
+    var token = extractHashToken(rawHashOrUrl);
+    if (!token) return null;
+
+    // 1. New compact Short URL v2: #v2.<raw-deflate-level-9-base64url>
+    if (token.indexOf("v2.") === 0) {
+      var v2Bytes = base64UrlToBytes(token.slice(3));
+      var v2Json = await decompressBytes(v2Bytes, "deflate-raw");
+      return expandV2Payload(JSON.parse(v2Json));
+    }
+
+    // 2. Legacy GZIP + Base64url (#H4sI...)
+    var rawBytes = base64UrlToBytes(token);
+    if (rawBytes.length >= 2 && rawBytes[0] === 0x1f && rawBytes[1] === 0x8b) {
+      var gzJson = await decompressBytes(rawBytes, "gzip");
+      return JSON.parse(gzJson);
+    }
+
+    // 3. Plain UTF-8 Base64url JSON fallback
+    var utf8Text = new TextDecoder("utf-8").decode(rawBytes);
+    if (utf8Text.trim().charAt(0) === "{") {
+      return JSON.parse(utf8Text);
+    }
+
+    // 4. Raw deflate fallback (if v2. prefix omitted)
+    var defJson = await decompressBytes(rawBytes, "deflate-raw");
+    return expandV2Payload(JSON.parse(defJson));
+  }
+
+  function mapShortType(code) {
+    var c = String(code || "").toLowerCase();
+    if (c === "m" || c === "mcq") return "mcq";
+    if (c === "s" || c === "short") return "short";
+    if (c === "l" || c === "long") return "long";
+    if (c === "tf" || c === "true_false") return "true_false";
+    if (c === "fb" || c === "fill_blank" || c === "fill_blanks") return "fill_blank";
+    if (c === "mp" || c === "match_pairs") return "match_pairs";
+    if (c === "up" || c === "unseen_passage") return "unseen_passage";
+    if (c === "ow" || c === "one_word") return "one_word";
+    return c || "short";
+  }
+
+  function expandV2Question(q, idx) {
+    if (!q || typeof q !== "object") return null;
+    if (q.question !== undefined || q.type !== undefined) return q;
+    var out = {
+      id: q.id || ("q" + (idx + 1)),
+      type: mapShortType(q.t),
+      marks: q.m !== undefined ? q.m : 1,
+      question: q.q || ""
+    };
+    if (Array.isArray(q.o)) out.options = q.o;
+    if (q.ci !== undefined) out.correctIndex = q.ci;
+    if (q.ca !== undefined) out.correctAnswer = q.ca;
+    if (Array.isArray(q.a)) out.answers = q.a;
+    if (q.bl !== undefined) out.blanks = q.bl;
+    if (Array.isArray(q.colA)) out.columnA = q.colA;
+    if (Array.isArray(q.cb)) out.columnB = q.cb;
+    if (Array.isArray(q.cp)) out.correctPairs = q.cp;
+    if (q.title !== undefined) out.title = q.title;
+    if (q.p !== undefined) out.passage = q.p;
+    if (q.ref !== undefined) out.pageRef = q.ref;
+    if (q.sec !== undefined) out.seconds = q.sec;
+    if (Array.isArray(q.sq)) {
+      out.subQuestions = q.sq.map(function (sq, sIdx) {
+        return expandV2Question(sq, sIdx);
+      }).filter(Boolean);
+    }
+    return out;
+  }
+
+  function expandV2Payload(obj) {
+    if (!obj || typeof obj !== "object") throw new Error("Invalid JSON payload.");
+    if (Array.isArray(obj.questions)) return obj; // Already expanded schema
+    if (!Array.isArray(obj.qs)) return obj;
+    var flags = Array.isArray(obj.f) ? obj.f : [];
+    var brand = Array.isArray(obj.b) ? obj.b : [];
+    return {
+      id: obj.i || "SP-V2",
+      title: obj.n || "Study Point Quiz",
+      className: obj.c || "",
+      subject: obj.s || "",
+      chapter: obj.ch || "",
+      date: obj.d || "",
+      allowTts: Boolean(flags[0]),
+      strictMode: Boolean(flags[1]),
+      maxTabWarnings: flags[2] !== undefined ? Number(flags[2]) : 3,
+      perQuestionSeconds: flags[3] !== undefined ? Number(flags[3]) : 0,
+      shuffleQuestions: flags[4] !== undefined ? Boolean(flags[4]) : false,
+      shuffleOptions: flags[5] !== undefined ? Boolean(flags[5]) : true,
+      branding: {
+        tuitionName: brand[0] || DEFAULT_BRANDING.tuitionName,
+        teacherName: brand[1] || DEFAULT_BRANDING.teacherName,
+        phone: brand[2] || DEFAULT_BRANDING.phone
+      },
+      questions: obj.qs.map(expandV2Question).filter(Boolean)
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // Normalization & Shuffling Helpers
+  // -------------------------------------------------------------------------
+  function shuffleIndices(len) {
+    var arr = [];
+    for (var i = 0; i < len; i++) arr.push(i);
+    for (var j = len - 1; j > 0; j--) {
+      var k = Math.floor(Math.random() * (j + 1));
+      var tmp = arr[j]; arr[j] = arr[k]; arr[k] = tmp;
+    }
+    return arr;
+  }
+
+  function stripOptionPrefix(text) {
+    return String(text || "")
+      .trim()
+      .replace(/^(?:option\s*)?\(?[A-Fa-f]\)?[.)]\s+/i, "")
+      .trim();
+  }
+
+  function countBlankTokens(text) {
+    var matches = String(text || "").match(/_{2,}/g);
+    return matches ? matches.length : 0;
+  }
+
+  function normalizeQuestion(raw, fallbackId, shuffleOpts) {
+    if (!raw || typeof raw !== "object") return null;
+    var type = mapShortType(raw.type || "short");
+    var qText = String(raw.question || "").trim();
+    var marks = Math.max(1, Number(raw.marks) || 1);
+    var opts = Array.isArray(raw.options)
+      ? raw.options.map(function (x) { return String(x || "").trim(); }).filter(Boolean)
+      : [];
+
+    if (type === "unseen_passage") {
+      var passage = String(raw.passage || "").trim();
+      var subs = Array.isArray(raw.subQuestions)
+        ? raw.subQuestions.map(function (sq, sIdx) {
+            return normalizeQuestion(sq, fallbackId + "_" + (sIdx + 1), shuffleOpts);
+          }).filter(Boolean)
+        : [];
+      if (!passage && subs.length === 0) return null;
+      var sumMarks = subs.reduce(function (acc, item) { return acc + item.marks; }, 0);
+      return {
+        id: String(raw.id || fallbackId),
+        type: "unseen_passage",
+        title: String(raw.title || "Reading Passage").trim(),
+        passage: passage,
+        pageRef: String(raw.pageRef || "").trim(),
+        marks: raw.marks !== undefined ? marks : Math.max(1, sumMarks),
+        seconds: Number(raw.seconds) > 0 ? Number(raw.seconds) : 0,
+        subQuestions: subs
+      };
+    }
+
+    if (type === "match_pairs") {
+      var colA = Array.isArray(raw.columnA)
+        ? raw.columnA.map(function (x) { return String(x || "").trim(); }).filter(Boolean)
+        : [];
+      var colB = Array.isArray(raw.columnB)
+        ? raw.columnB.map(function (x) { return String(x || "").trim(); }).filter(Boolean)
+        : [];
+      if (colA.length === 0 || colB.length === 0) {
+        type = "short";
+      } else {
+        var bOrder = shuffleOpts ? shuffleIndices(colB.length) : colB.map(function (_, idx) { return idx; });
+        var cp = Array.isArray(raw.correctPairs) && raw.correctPairs.length === colA.length
+          ? raw.correctPairs.map(function (x) { return Number(x); })
+          : null;
+        return {
+          id: String(raw.id || fallbackId),
+          type: "match_pairs",
+          marks: marks,
+          pageRef: String(raw.pageRef || "").trim(),
+          seconds: Number(raw.seconds) > 0 ? Number(raw.seconds) : 0,
+          question: qText || "Match Column A with Column B.",
+          columnA: colA,
+          columnB: colB,
+          bDisplayOrder: bOrder,
+          correctPairs: cp
+        };
+      }
+    }
+
+    if (type === "true_false") {
+      var tfOpts = opts.length >= 2 ? opts.slice(0, 2) : ["True", "False"];
+      var tfIdx = null;
+      if (raw.correctIndex === 0 || raw.correctIndex === 1) tfIdx = raw.correctIndex;
+      else if (typeof raw.correctAnswer === "boolean") tfIdx = raw.correctAnswer ? 0 : 1;
+      return {
+        id: String(raw.id || fallbackId),
+        type: "true_false",
+        marks: marks,
+        pageRef: String(raw.pageRef || "").trim(),
+        seconds: Number(raw.seconds) > 0 ? Number(raw.seconds) : 0,
+        question: qText,
+        options: tfOpts,
+        correctIndex: tfIdx
+      };
+    }
+
+    if (type === "fill_blank") {
+      var inferred = countBlankTokens(qText);
+      var blanks = Math.max(1, Number(raw.blanks) || inferred || 1);
+      var fbAns = Array.isArray(raw.answers)
+        ? raw.answers.map(function (x) { return String(x || "").trim(); })
+        : null;
+      return {
+        id: String(raw.id || fallbackId),
+        type: "fill_blank",
+        marks: marks,
+        pageRef: String(raw.pageRef || "").trim(),
+        seconds: Number(raw.seconds) > 0 ? Number(raw.seconds) : 0,
+        question: qText,
+        blanks: blanks,
+        answers: fbAns && fbAns.length > 0 ? fbAns : null
+      };
+    }
+
+    if (type === "one_word") {
+      var owAns = Array.isArray(raw.answers)
+        ? raw.answers.map(function (x) { return String(x || "").trim(); }).filter(Boolean)
+        : null;
+      return {
+        id: String(raw.id || fallbackId),
+        type: "one_word",
+        marks: marks,
+        pageRef: String(raw.pageRef || "").trim(),
+        seconds: Number(raw.seconds) > 0 ? Number(raw.seconds) : 0,
+        question: qText,
+        answers: owAns && owAns.length > 0 ? owAns : null
+      };
+    }
+
+    // Standard MCQ (or unknown type that happens to carry >=2 options)
+    if ((type === "mcq" || opts.length >= 2) && opts.length >= 2) {
+      var order = shuffleOpts ? shuffleIndices(opts.length) : opts.map(function (_, idx) { return idx; });
+      var cleanOpts = opts.map(function (o) { return shuffleOpts ? stripOptionPrefix(o) : o; });
+      var ci = (typeof raw.correctIndex === "number" && raw.correctIndex >= 0 && raw.correctIndex < opts.length)
+        ? raw.correctIndex
+        : null;
+      return {
+        id: String(raw.id || fallbackId),
+        type: "mcq",
+        marks: marks,
+        pageRef: String(raw.pageRef || "").trim(),
+        seconds: Number(raw.seconds) > 0 ? Number(raw.seconds) : 0,
+        question: qText,
+        options: cleanOpts,
+        optionDisplayOrder: order,
+        correctIndex: ci
+      };
+    }
+
+    // Short / Long / fallback written question (grammar, numerical, word_problem, derivation, diagram)
+    return {
+      id: String(raw.id || fallbackId),
+      type: type === "long" ? "long" : (["grammar", "numerical", "word_problem", "derivation", "diagram"].indexOf(type) >= 0 ? type : "short"),
+      marks: marks,
+      pageRef: String(raw.pageRef || "").trim(),
+      seconds: Number(raw.seconds) > 0 ? Number(raw.seconds) : 0,
+      question: qText
+    };
+  }
+
+  function normalizeQuiz(raw) {
+    if (!raw || typeof raw !== "object") throw new Error("Quiz data is empty or invalid.");
+    var rawQs = Array.isArray(raw.questions) ? raw.questions : [];
+    if (rawQs.length === 0) throw new Error("Quiz contains zero questions.");
+    var shuffleQuestions = Boolean(raw.shuffleQuestions);
+    var shuffleOptions = raw.shuffleOptions !== undefined ? Boolean(raw.shuffleOptions) : true;
+    var normQs = rawQs.map(function (q, idx) {
+      return normalizeQuestion(q, "q" + (idx + 1), shuffleOptions);
+    }).filter(Boolean);
+    if (normQs.length === 0) throw new Error("No valid questions found after parsing.");
+    if (shuffleQuestions) {
+      var order = shuffleIndices(normQs.length);
+      normQs = order.map(function (i) { return normQs[i]; });
+    }
+    var b = raw.branding && typeof raw.branding === "object" ? raw.branding : {};
+    var maxWarn = Number(raw.maxTabWarnings);
+    if (!isFinite(maxWarn) || maxWarn < 1) maxWarn = 3;
+    if (maxWarn > 10) maxWarn = 10;
+    var perQ = Number(raw.perQuestionSeconds);
+    if (!isFinite(perQ) || perQ < 0) perQ = 0;
+    if (perQ > 900) perQ = 900;
+
+    return {
+      id: String(raw.id || "SP-TEST").trim(),
+      title: String(raw.title || "Practice Test").trim(),
+      className: String(raw.className || "").trim(),
+      subject: String(raw.subject || "").trim(),
+      chapter: String(raw.chapter || "").trim(),
+      date: String(raw.date || "").trim(),
+      allowTts: Boolean(raw.allowTts),
+      strictMode: Boolean(raw.strictMode),
+      maxTabWarnings: Math.round(maxWarn),
+      perQuestionSeconds: Math.round(perQ),
+      shuffleQuestions: shuffleQuestions,
+      shuffleOptions: shuffleOptions,
+      branding: {
+        tuitionName: String(b.tuitionName || DEFAULT_BRANDING.tuitionName).trim() || DEFAULT_BRANDING.tuitionName,
+        teacherName: String(b.teacherName || DEFAULT_BRANDING.teacherName).trim() || DEFAULT_BRANDING.teacherName,
+        phone: String(b.phone || DEFAULT_BRANDING.phone).trim() || DEFAULT_BRANDING.phone
+      },
+      questions: normQs
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // State
+  // -------------------------------------------------------------------------
+  var state = {
+    view: "loading", // loading | landing | intro | quiz | result
+    quiz: null,
+    studentName: "",
+    currentIdx: 0,
+    answers: {},         // questionId -> value (index, string, string[], map of idx->origBIdx)
+    lockedQs: {},        // questionId -> true when per-question timer expired
+    remainingByQ: {},    // questionId -> remaining seconds
+    startedAtMs: 0,
+    finishedAtMs: 0,
+    violations: 0,
+    awayMs: 0,
+    hiddenStartMs: 0,
+    lastViolationMs: 0,
+    autoSubmitted: false,
+    tickHandle: null,
+    resultSummary: null,
+    lastBootedHash: ""
+  };
+
+  var rootEl = document.getElementById("appRoot");
+  var errBox = document.getElementById("decodeErrorBox");
+  var wmLayer = document.getElementById("watermarkLayer");
+  var modalEl = document.getElementById("violationModal");
+  var modalTextEl = document.getElementById("violationModalText");
+
+  function clearEl(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function el(tag, attrs, text) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === "class") node.className = attrs[k];
+        else if (k === "type") node.type = attrs[k];
+        else if (k === "disabled") node.disabled = Boolean(attrs[k]);
+        else if (k === "value") node.value = attrs[k];
+        else if (k === "placeholder") node.placeholder = attrs[k];
+        else node.setAttribute(k, attrs[k]);
+      });
+    }
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    return node;
+  }
+
+  function applyBranding(branding) {
+    var b = branding || DEFAULT_BRANDING;
+    var full = b.tuitionName + " • " + b.teacherName + " • Mob: " + b.phone;
+    document.getElementById("brandTitle").textContent = b.tuitionName;
+    document.getElementById("brandSub").textContent = b.teacherName + " • Mob: " + b.phone;
+    document.getElementById("footerBranding").textContent = full + " • Viewer v2.1";
+    document.title = b.tuitionName + " — Quiz Viewer";
+    clearEl(wmLayer);
+    for (var i = 0; i < 4; i++) {
+      wmLayer.appendChild(el("div", { class: "watermark-line" }, full + "   •   " + full));
+    }
+  }
+
+  function showError(msg) {
+    if (!msg) {
+      errBox.classList.add("hidden");
+      errBox.textContent = "";
+    } else {
+      errBox.textContent = msg;
+      errBox.classList.remove("hidden");
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // TTS (Strictly teacher-gated via allowTts)
+  // -------------------------------------------------------------------------
+  function stopSpeech() {
+    try {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    } catch (_) {}
+  }
+
+  function speakText(text) {
+    if (!state.quiz || !state.quiz.allowTts) return;
+    if (!window.speechSynthesis || !text) return;
+    stopSpeech();
+    var utter = new SpeechSynthesisUtterance(String(text));
+    var hasDevanagari = /[\u0900-\u097F]/.test(text);
+    utter.lang = hasDevanagari ? "hi-IN" : "en-IN";
+    var voices = window.speechSynthesis.getVoices() || [];
+    var chosen = voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf(hasDevanagari ? "mr" : "en-in") === 0; }) ||
+      voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf(hasDevanagari ? "hi" : "en") === 0; });
+    if (chosen) utter.voice = chosen;
+    utter.rate = 0.96;
+    window.speechSynthesis.speak(utter);
+  }
+
+  // -------------------------------------------------------------------------
+  // Strict Mode Anti-Cheat
+  // -------------------------------------------------------------------------
+  function recordViolation(reason) {
+    if (state.view !== "quiz" || !state.quiz || !state.quiz.strictMode) return;
+    var now = Date.now();
+    if (now - state.lastViolationMs < 800) return; // 800ms debounce
+    state.lastViolationMs = now;
+    state.violations += 1;
+    if (state.violations >= state.quiz.maxTabWarnings) {
+      state.autoSubmitted = true;
+      modalEl.classList.add("hidden");
+      finishQuiz();
+    } else {
+      var left = state.quiz.maxTabWarnings - state.violations;
+      modalTextEl.textContent = "Away/switch detected (" + reason + "). Warning " + state.violations + " of " + state.quiz.maxTabWarnings + ". " + left + " remaining before auto-submit.";
+      modalEl.classList.remove("hidden");
+      updateQuizTimerReadout();
+    }
+  }
+
+  function onVisibilityChange() {
+    if (state.view !== "quiz" || !state.quiz || !state.quiz.strictMode) return;
+    if (document.hidden) {
+      state.hiddenStartMs = Date.now();
+      recordViolation("tab hidden or app switched");
+    } else if (state.hiddenStartMs > 0) {
+      state.awayMs += Math.max(0, Date.now() - state.hiddenStartMs);
+      state.hiddenStartMs = 0;
+    }
+  }
+
+  function onWindowBlur() {
+    if (state.view !== "quiz" || !state.quiz || !state.quiz.strictMode) return;
+    if (state.hiddenStartMs === 0) state.hiddenStartMs = Date.now();
+    recordViolation("window lost focus");
+  }
+
+  function onWindowFocus() {
+    if (state.hiddenStartMs > 0) {
+      state.awayMs += Math.max(0, Date.now() - state.hiddenStartMs);
+      state.hiddenStartMs = 0;
+    }
+  }
+
+  function blockStrictEvent(ev) {
+    if (state.view === "quiz" && state.quiz && state.quiz.strictMode) {
+      ev.preventDefault();
+    }
+  }
+
+  function onKeyDownStrict(ev) {
+    if (state.view !== "quiz" || !state.quiz || !state.quiz.strictMode) return;
+    if (ev.key === "F12") { ev.preventDefault(); return; }
+    var mod = ev.ctrlKey || ev.metaKey;
+    if (mod && ["c", "x", "v", "a", "u", "s", "p"].indexOf(String(ev.key || "").toLowerCase()) >= 0) {
+      ev.preventDefault();
+    }
+  }
+
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  window.addEventListener("blur", onWindowBlur);
+  window.addEventListener("focus", onWindowFocus);
+  document.addEventListener("contextmenu", blockStrictEvent);
+  document.addEventListener("copy", blockStrictEvent);
+  document.addEventListener("cut", blockStrictEvent);
+  document.addEventListener("paste", blockStrictEvent);
+  document.addEventListener("dragstart", blockStrictEvent);
+  document.addEventListener("keydown", onKeyDownStrict);
+  document.getElementById("violationDismissBtn").addEventListener("click", function () {
+    modalEl.classList.add("hidden");
+  });
+
+  // -------------------------------------------------------------------------
+  // Per-Question Timer
+  // -------------------------------------------------------------------------
+  function getQuestionTimeLimit(q) {
+    if (!state.quiz) return 0;
+    if (q.seconds && q.seconds > 0) return q.seconds;
+    if (state.quiz.perQuestionSeconds <= 0) return 0;
+    return q.type === "unseen_passage" ? Math.min(900, state.quiz.perQuestionSeconds * 2) : state.quiz.perQuestionSeconds;
+  }
+
+  function ensureTimerForQuestion(q) {
+    var limit = getQuestionTimeLimit(q);
+    if (limit > 0 && state.remainingByQ[q.id] === undefined) {
+      state.remainingByQ[q.id] = limit;
+    }
+  }
+
+  function startTickLoop() {
+    stopTickLoop();
+    state.tickHandle = setInterval(function () {
+      if (state.view !== "quiz" || !state.quiz) return;
+      var q = state.quiz.questions[state.currentIdx];
+      var limit = getQuestionTimeLimit(q);
+      if (limit > 0 && !state.lockedQs[q.id]) {
+        if (state.remainingByQ[q.id] === undefined) state.remainingByQ[q.id] = limit;
+        if (state.remainingByQ[q.id] > 0) {
+          state.remainingByQ[q.id] -= 1;
+        }
+        if (state.remainingByQ[q.id] <= 0) {
+          state.remainingByQ[q.id] = 0;
+          state.lockedQs[q.id] = true;
+          renderQuizView();
           return;
         }
-        updateBar();
-      }, 1000);
+      }
+      updateQuizTimerReadout();
+    }, 1000);
+  }
+
+  function stopTickLoop() {
+    if (state.tickHandle !== null) {
+      clearInterval(state.tickHandle);
+      state.tickHandle = null;
     }
+  }
 
-    function renderQuestion() {
-      const q = state.questions[state.currentIndex];
-      const total = state.questions.length;
-      const isLocked = Boolean(state.locked[q.id]);
+  function formatMmSs(totalSec) {
+    var s = Math.max(0, Math.floor(totalSec));
+    var m = Math.floor(s / 60);
+    var rem = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (rem < 10 ? "0" : "") + rem;
+  }
 
-      $("q-counter").textContent = `Question ${state.currentIndex + 1} of ${total}`;
-      $("q-marks-pill").textContent = `${q.marks} mark${q.marks === 1 ? "" : "s"}`;
-
-      const typePill = $("q-type-pill");
-      if (q.type === "mcq") {
-        typePill.textContent = "MCQ";
-        typePill.classList.remove("hidden");
+  function updateQuizTimerReadout() {
+    var pill = document.getElementById("qTimerPill");
+    if (pill && state.quiz) {
+      var q = state.quiz.questions[state.currentIdx];
+      var limit = getQuestionTimeLimit(q);
+      if (limit <= 0) {
+        pill.textContent = "Untimed";
       } else {
-        typePill.textContent = q.type === "long" ? "Long Answer" : "Short Answer";
-        typePill.classList.remove("hidden");
-      }
-
-      $("q-progress-fill").style.width = (((state.currentIndex + 1) / total) * 100) + "%";
-      $("q-text").textContent = q.question;
-
-      // Teacher-controlled TTS visibility (completely hidden when allowTts is false)
-      const ttsWrap = $("tts-controls");
-      if (state.quiz.allowTts && state.ttsSupported) {
-        ttsWrap.classList.remove("hidden");
-      } else {
-        ttsWrap.classList.add("hidden");
-        stopTts();
-      }
-
-      // Options or descriptive box
-      const optWrap = $("q-options");
-      const writtenWrap = $("q-written-wrap");
-      optWrap.textContent = "";
-
-      if (q.type === "mcq") {
-        optWrap.classList.remove("hidden");
-        writtenWrap.classList.add("hidden");
-
-        const currentSelection = state.answers[q.id];
-        q.options.forEach((opt, displayIdx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "option-btn" + (currentSelection === opt.origIdx ? " selected" : "");
-          btn.disabled = isLocked;
-
-          const letter = document.createElement("span");
-          letter.className = "opt-letter";
-          letter.textContent = String.fromCharCode(65 + displayIdx);
-
-          const text = document.createElement("span");
-          text.textContent = opt.label;
-
-          btn.appendChild(letter);
-          btn.appendChild(text);
-          btn.addEventListener("click", () => {
-            if (isLocked) return;
-            state.answers[q.id] = opt.origIdx;
-            renderQuestionSelection();
-            renderDots();
-          });
-          optWrap.appendChild(btn);
-        });
-      } else {
-        optWrap.classList.add("hidden");
-        writtenWrap.classList.remove("hidden");
-        const ta = $("q-written-input");
-        ta.value = typeof state.answers[q.id] === "string" ? state.answers[q.id] : "";
-        ta.disabled = isLocked;
-        $("q-paste-hint").classList.toggle("hidden", !state.quiz.strictMode);
-      }
-
-      $("q-locked-notice").classList.toggle("hidden", !isLocked);
-      $("btn-prev").disabled = state.currentIndex === 0;
-      const isLast = state.currentIndex === total - 1;
-      $("btn-next").classList.toggle("hidden", isLast);
-      $("btn-submit").classList.toggle("hidden", !isLast);
-
-      renderDots();
-      startQuestionTimerIfNeeded();
-    }
-
-    function renderQuestionSelection() {
-      const q = state.questions[state.currentIndex];
-      const currentSelection = state.answers[q.id];
-      const buttons = $("q-options").querySelectorAll(".option-btn");
-      q.options.forEach((opt, displayIdx) => {
-        if (buttons[displayIdx]) {
-          buttons[displayIdx].classList.toggle("selected", currentSelection === opt.origIdx);
-        }
-      });
-    }
-
-    // Anti-cheat handlers
-    function recordFocusExit(source) {
-      if (!state.antiCheatActive || state.submitted || !state.quiz || !state.quiz.strictMode) return;
-      const now = Date.now();
-      if (!state.blurStartedAtMs) state.blurStartedAtMs = now;
-
-      // Throttle rapid paired blur + visibilitychange events (800ms window)
-      if (now - state.lastViolationAtMs < 800) return;
-      state.lastViolationAtMs = now;
-      state.violations += 1;
-      stopTts();
-
-      const pill = $("hdr-violation-pill");
-      pill.textContent = `Violations: ${state.violations}/${state.quiz.maxTabWarnings}`;
-      pill.classList.remove("hidden");
-      pill.className = state.violations >= state.quiz.maxTabWarnings ? "pill pill-danger" : "pill pill-warn";
-
-      if (state.violations > state.quiz.maxTabWarnings) {
-        $("warning-modal").classList.add("hidden");
-        submitQuiz("auto_violations");
-        return;
-      }
-
-      $("wm-count-pill").textContent = `Warning ${state.violations} of ${state.quiz.maxTabWarnings}`;
-      $("wm-title").textContent = state.violations >= state.quiz.maxTabWarnings
-        ? "Final Warning — Next Switch Auto-Submits"
-        : "Focus Left the Test Screen";
-      $("wm-desc").textContent = `Event detected (${source}). Switching apps, opening Google/AI tabs, or split-screen is logged in your Integrity Badge. One more switch past the limit will automatically submit your paper.`;
-      $("warning-modal").classList.remove("hidden");
-    }
-
-    function recordFocusReturn() {
-      if (state.blurStartedAtMs) {
-        state.awayMs += Math.max(0, Date.now() - state.blurStartedAtMs);
-        state.blurStartedAtMs = 0;
+        var r = state.remainingByQ[q.id] !== undefined ? state.remainingByQ[q.id] : limit;
+        pill.textContent = state.lockedQs[q.id] ? "Time Up (Locked)" : ("Time: " + formatMmSs(r));
+        pill.className = "pill " + (r <= 10 ? "pill-danger" : (r <= 20 ? "pill-warn" : ""));
       }
     }
-
-    function attachAntiCheatListeners() {
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) recordFocusExit("tab hidden / app switch");
-        else recordFocusReturn();
-      });
-      window.addEventListener("blur", () => recordFocusExit("window lost focus"));
-      window.addEventListener("focus", () => recordFocusReturn());
-
-      const blockIfStrict = (ev) => {
-        if (state.antiCheatActive && !state.submitted && state.quiz && state.quiz.strictMode) {
-          ev.preventDefault();
-        }
-      };
-      document.addEventListener("contextmenu", blockIfStrict);
-      document.addEventListener("copy", blockIfStrict);
-      document.addEventListener("cut", blockIfStrict);
-      document.addEventListener("dragstart", blockIfStrict);
-
-      $("q-written-input").addEventListener("paste", blockIfStrict);
-
-      document.addEventListener("keydown", (ev) => {
-        if (!state.antiCheatActive || state.submitted || !state.quiz || !state.quiz.strictMode) return;
-        const key = (ev.key || "").toLowerCase();
-        if ((ev.ctrlKey || ev.metaKey) && ["c", "x", "p", "u", "s"].includes(key)) {
-          ev.preventDefault();
-        }
-        if (ev.key === "F12") ev.preventDefault();
-      });
+    var vPill = document.getElementById("strictViolPill");
+    if (vPill && state.quiz && state.quiz.strictMode) {
+      vPill.textContent = "Warnings: " + state.violations + "/" + state.quiz.maxTabWarnings;
     }
+  }
 
-    // Tamper-evident integrity digest (SHA-256 via Web Crypto with deterministic fallback for file:// contexts)
-    async function computeIntegrityHash(payloadStr) {
-      if (window.crypto && window.crypto.subtle) {
-        try {
-          const data = new TextEncoder().encode(payloadStr);
-          const buf = await window.crypto.subtle.digest("SHA-256", data);
-          const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-          return hex.toUpperCase();
-        } catch (_) {}
+  // -------------------------------------------------------------------------
+  // Rendering Helpers
+  // -------------------------------------------------------------------------
+  function friendlyTypeLabel(type) {
+    var map = {
+      mcq: "MCQ",
+      true_false: "True / False",
+      fill_blank: "Fill in the Blanks",
+      match_pairs: "Match the Pairs",
+      unseen_passage: "Unseen Passage",
+      one_word: "One Word",
+      short: "Short Answer",
+      long: "Long Answer",
+      grammar: "Grammar",
+      numerical: "Numerical",
+      word_problem: "Word Problem",
+      derivation: "Derivation",
+      diagram: "Diagram"
+    };
+    return map[type] || "Question";
+  }
+
+  function appendBlankFormattedText(container, text) {
+    var parts = String(text || "").split(/(_{2,})/);
+    parts.forEach(function (part) {
+      if (/^_{2,}$/.test(part)) {
+        container.appendChild(el("span", { class: "blank-slot" }, "____"));
+      } else if (part) {
+        container.appendChild(document.createTextNode(part));
       }
-      // Lightweight fallback hash (only used if Web Crypto is unavailable in restricted local context)
-      let h1 = 0xdeadbeef ^ payloadStr.length;
-      let h2 = 0x41c6ce57 ^ payloadStr.length;
-      for (let i = 0; i < payloadStr.length; i++) {
-        const ch = payloadStr.charCodeAt(i);
-        h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
-      }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      return ((h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0")).toUpperCase();
-    }
+    });
+  }
 
-    async function submitQuiz(reason) {
-      if (state.submitted) return;
-      persistWrittenIfVisible();
-      stopTts();
-      stopQuestionTimer();
-      if (state.elapsedTimerId) {
-        clearInterval(state.elapsedTimerId);
-        state.elapsedTimerId = null;
-      }
-      recordFocusReturn();
+  function renderLandingView() {
+    document.body.classList.remove("strict-active");
+    stopTickLoop();
+    stopSpeech();
+    applyBranding(DEFAULT_BRANDING);
+    clearEl(rootEl);
 
-      state.submitted = true;
-      state.antiCheatActive = false;
-      state.submitReason = reason || "manual";
-      state.submittedAtMs = Date.now();
+    var card = el("div", { class: "card" });
+    card.appendChild(el("h2", null, "Zero-Server Offline Quiz Viewer"));
+    card.appendChild(el("p", { class: "muted" }, "Open a test link shared by Varsha Miss on WhatsApp, paste a full link below, or preview the sample mixed-format test."));
 
-      if (document.fullscreenElement && document.exitFullscreen) {
-        try { document.exitFullscreen(); } catch (_) {}
-      }
+    var lbl = el("label", { for: "manualLinkInput" }, "Paste Quiz Link (optional fallback)");
+    var inp = el("textarea", {
+      id: "manualLinkInput",
+      placeholder: "Paste the full https://050528ru.github.io/quiz/#... link here"
+    });
+    card.appendChild(lbl);
+    card.appendChild(inp);
 
-      const elapsedSec = Math.max(0, Math.round((state.submittedAtMs - state.startedAtMs) / 1000));
-      const awaySec = Math.max(0, Math.round(state.awayMs / 1000));
-
-      let autoMax = 0;
-      let autoScore = 0;
-      let hasManual = false;
-      let totalMarks = 0;
-      const ansTokens = [];
-
-      state.questions.forEach((q) => {
-        totalMarks += q.marks;
-        const ans = state.answers[q.id];
-        if (q.type === "mcq" && q.correctIndex !== null) {
-          autoMax += q.marks;
-          if (ans === q.correctIndex) autoScore += q.marks;
-          ansTokens.push(`${q.id}:${ans === undefined ? "-" : ans}`);
-        } else if (q.type === "mcq") {
-          hasManual = true;
-          ansTokens.push(`${q.id}:${ans === undefined ? "-" : ans}`);
-        } else {
-          hasManual = true;
-          const cleanLen = (typeof ans === "string" ? ans.trim().length : 0);
-          ansTokens.push(`${q.id}:len${cleanLen}`);
-        }
-      });
-
-      const tsIso = new Date(state.submittedAtMs).toISOString();
-      const scoreText = autoMax > 0
-        ? (hasManual ? `${autoScore}/${autoMax} MCQ (Total ${totalMarks})` : `${autoScore} / ${autoMax}`)
-        : `Submitted (${totalMarks} marks)`;
-
-      const statusLabel = state.submitReason === "auto_violations"
-        ? "AUTO-SUBMITTED (VIOLATIONS)"
-        : (state.violations > 0 ? "FLAGGED" : "CLEAN");
-
-      const canonical = [
-        state.brand.tuitionName,
-        state.quiz.id,
-        state.studentName,
-        scoreText,
-        `V=${state.violations}`,
-        `A=${awaySec}s`,
-        `T=${elapsedSec}s`,
-        ansTokens.join(","),
-        tsIso
-      ].join("|");
-
-      const fullHash = await computeIntegrityHash(canonical);
-      const shortCode = `SP-${fullHash.slice(0, 4)}-${fullHash.slice(4, 8)}`;
-
-      $("r-heading").textContent = state.submitReason === "auto_violations"
-        ? "Test Auto-Submitted"
-        : "Test Completed";
-      $("r-student-line").textContent = `${state.studentName} • ${state.quiz.title}`;
-      $("r-score").textContent = scoreText;
-      $("r-time").textContent = formatMMSS(elapsedSec);
-      $("r-violations").textContent = String(state.violations);
-      $("r-away").textContent = `${awaySec}s`;
-      $("r-code").textContent = shortCode;
-      $("r-timestamp").textContent = `Submitted: ${new Date(state.submittedAtMs).toLocaleString()}`;
-      $("r-digest-preview").textContent = `Integrity Digest: ${fullHash.slice(0, 24)}...`;
-
-      const statusPill = $("r-status-pill");
-      statusPill.textContent = statusLabel;
-      statusPill.className = "pill " + (
-        statusLabel === "CLEAN" ? "pill-success" : (statusLabel === "FLAGGED" ? "pill-warn" : "pill-danger")
-      );
-
-      const noteEl = $("r-submit-note");
-      if (state.submitReason === "auto_violations") {
-        noteEl.textContent = "Your test was automatically submitted because the tab/app-switch warning limit was exceeded.";
-        noteEl.className = "notice notice-danger";
-      } else if (hasManual) {
-        noteEl.textContent = "Descriptive/unkeyed questions will be checked by Varsha Miss. Send the WhatsApp summary below so your teacher can review your answers.";
-        noteEl.className = "notice notice-info";
-      } else {
-        noteEl.className = "notice hidden";
-      }
-
-      // Render response review (never leaks hidden keys when absent)
-      const rev = $("r-review-list");
-      rev.textContent = "";
-      state.questions.forEach((q, idx) => {
-        const div = document.createElement("div");
-        div.className = "review-item";
-
-        const title = document.createElement("div");
-        title.style.fontWeight = "700";
-        title.textContent = `Q${idx + 1}. ${q.question} (${q.marks}m)`;
-        div.appendChild(title);
-
-        const ans = state.answers[q.id];
-        const line = document.createElement("div");
-        line.className = "muted";
-        line.style.marginTop = "4px";
-        if (q.type === "mcq") {
-          const pickedOpt = q.options.find((o) => o.origIdx === ans);
-          const pickedText = pickedOpt ? pickedOpt.label : "Not answered";
-          if (q.correctIndex !== null) {
-            const ok = ans === q.correctIndex;
-            line.textContent = `Your answer: ${pickedText} — ${ok ? "Correct" : "Incorrect"}`;
-            line.style.color = ok ? "#1F5C3B" : "#8E2424";
-          } else {
-            line.textContent = `Your answer: ${pickedText}`;
-          }
-        } else {
-          line.textContent = `Your answer: ${(typeof ans === "string" && ans.trim()) ? ans.trim() : "Not answered"}`;
-        }
-        div.appendChild(line);
-        rev.appendChild(div);
-      });
-
-      // Build WhatsApp summary text (strictly formatted for Integrity Verifier)
-      const shortAnsLines = [];
-      state.questions.forEach((q, idx) => {
-        if (q.type !== "mcq") {
-          const txt = typeof state.answers[q.id] === "string" ? state.answers[q.id].trim() : "";
-          if (txt) shortAnsLines.push(`Q${idx + 1}: ${txt.slice(0, 120)}`);
-        }
-      });
-
-      const waLines = [
-        `*${state.brand.tuitionName} — Result Badge*`,
-        `Test: ${state.quiz.title} (${state.quiz.id})`,
-        `Student: ${state.studentName}`,
-        `Score: ${scoreText}`,
-        `Time: ${formatMMSS(elapsedSec)}`,
-        `Tab Violations: ${state.violations} (Away: ${awaySec}s)`,
-        `Status: ${statusLabel}`,
-        `Integrity Code: ${shortCode}`,
-        `Check: ${fullHash.slice(0, 16)}`
-      ];
-      if (shortAnsLines.length) {
-        waLines.push("--- Written Answers ---");
-        waLines.push(...shortAnsLines);
-      }
-      state.lastResultText = waLines.join("\n");
-
-      const digits = state.brand.phone.replace(/\D/g, "");
-      const waTarget = digits.length === 10 ? "91" + digits : digits;
-      $("btn-share-wa").href = `https://wa.me/${waTarget || "919604143828"}?text=${encodeURIComponent(state.lastResultText)}`;
-
-      showSection("view-result");
-    }
-
-    function startQuiz() {
-      const name = $("student-name-input").value.trim();
-      if (!name) {
-        $("w-validation-msg").classList.remove("hidden");
-        $("student-name-input").focus();
-        return;
-      }
-      $("w-validation-msg").classList.add("hidden");
-      state.studentName = name;
-      state.answers = {};
-      state.locked = {};
-      state.remainingByQ = {};
-      state.currentIndex = 0;
-      state.startedAtMs = Date.now();
-      state.submitted = false;
-      state.violations = 0;
-      state.awayMs = 0;
-      state.blurStartedAtMs = 0;
-      state.lastViolationAtMs = 0;
-      state.antiCheatActive = Boolean(state.quiz.strictMode);
-
-      if (state.quiz.strictMode) {
-        $("hdr-violation-pill").textContent = `Violations: 0/${state.quiz.maxTabWarnings}`;
-        $("hdr-violation-pill").className = "pill";
-        $("hdr-violation-pill").classList.remove("hidden");
-        if (document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-      } else {
-        $("hdr-violation-pill").classList.add("hidden");
-      }
-
-      if (state.elapsedTimerId) clearInterval(state.elapsedTimerId);
-      state.elapsedTimerId = setInterval(() => {
-        if (state.submitted) return;
-        $("q-elapsed-pill").textContent = formatMMSS((Date.now() - state.startedAtMs) / 1000);
-      }, 1000);
-
-      showSection("view-quiz");
-      renderQuestion();
-    }
-
-    // Bind static UI controls
-    function wireControls() {
-      $("btn-load-demo").addEventListener("click", () => loadQuizIntoWelcome(normalizeQuiz(DEMO_QUIZ)));
-      $("btn-start-quiz").addEventListener("click", startQuiz);
-      $("btn-tts-speak").addEventListener("click", speakCurrentQuestion);
-      $("btn-tts-stop").addEventListener("click", stopTts);
-
-      $("btn-prev").addEventListener("click", () => {
-        persistWrittenIfVisible();
-        stopTts();
-        if (state.currentIndex > 0) {
-          state.currentIndex -= 1;
-          renderQuestion();
-        }
-      });
-      $("btn-next").addEventListener("click", () => {
-        persistWrittenIfVisible();
-        stopTts();
-        if (state.currentIndex < state.questions.length - 1) {
-          state.currentIndex += 1;
-          renderQuestion();
-        }
-      });
-      $("btn-submit").addEventListener("click", () => submitQuiz("manual"));
-
-      $("btn-resume-quiz").addEventListener("click", () => {
-        $("warning-modal").classList.add("hidden");
-        if (state.quiz && state.quiz.strictMode && document.documentElement.requestFullscreen && !document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-      });
-
-      $("btn-copy-result").addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(state.lastResultText);
-          $("r-copy-toast").classList.remove("hidden");
-          setTimeout(() => $("r-copy-toast").classList.add("hidden"), 3000);
-        } catch (_) {
-          // Fallback selection prompt
-          const ta = document.createElement("textarea");
-          ta.value = state.lastResultText;
-          document.body.appendChild(ta);
-          ta.select();
-          try { document.execCommand("copy"); } catch (__) {}
-          document.body.removeChild(ta);
-          $("r-copy-toast").classList.remove("hidden");
-          setTimeout(() => $("r-copy-toast").classList.add("hidden"), 3000);
-        }
-      });
-
-      $("btn-print-result").addEventListener("click", () => window.print());
-      attachAntiCheatListeners();
-    }
-
-    async function init() {
-      applyBranding(DEFAULT_BRAND);
-      wireControls();
-
-      const hash = window.location.hash || "";
-      if (!hash || hash === "#") {
-        showSection("view-empty");
-        return;
-      }
-
+    var row = el("div", { class: "btn-row" });
+    var openBtn = el("button", { class: "btn-primary", type: "button" }, "Open Pasted Link");
+    openBtn.addEventListener("click", async function () {
+      var val = inp.value.trim();
+      if (!val) { showError("Paste a quiz link first."); return; }
       try {
-        const decoded = await decodePayloadFromHash(hash);
-        const quiz = normalizeQuiz(decoded);
-        loadQuizIntoWelcome(quiz);
+        showError("");
+        var raw = await decodePayloadString(val);
+        if (!raw) throw new Error("No #hash payload found in pasted link.");
+        state.quiz = normalizeQuiz(raw);
+        state.view = "intro";
+        applyBranding(state.quiz.branding);
+        renderIntroView();
       } catch (err) {
-        $("empty-title").textContent = "Could Not Open Test Link";
-        const box = $("empty-error-box");
-        box.textContent = `Link decoding failed: ${(err && err.message) ? err.message : "Corrupted or incomplete link."}`;
-        box.classList.remove("hidden");
-        showSection("view-empty");
+        showError("Could not decode pasted link: " + (err && err.message ? err.message : "invalid format"));
       }
-    }
-
-    window.addEventListener("hashchange", () => {
-      if (!state.submitted && !state.antiCheatActive) init();
     });
 
-    init();
-  })();
-  </script>
+    var demoBtn = el("button", { class: "btn-secondary", type: "button" }, "Load Sample Test (Preview)");
+    demoBtn.addEventListener("click", function () {
+      showError("");
+      state.quiz = normalizeQuiz(DEMO_QUIZ);
+      state.view = "intro";
+      applyBranding(state.quiz.branding);
+      renderIntroView();
+    });
+
+    row.appendChild(openBtn);
+    row.appendChild(demoBtn);
+    card.appendChild(row);
+    rootEl.appendChild(card);
+  }
+
+  function renderIntroView() {
+    document.body.classList.remove("strict-active");
+    stopTickLoop();
+    stopSpeech();
+    var quiz = state.quiz;
+    applyBranding(quiz.branding);
+    clearEl(rootEl);
+
+    var totalMarks = quiz.questions.reduce(function (s, q) { return s + q.marks; }, 0);
+    var card = el("div", { class: "card" });
+    card.appendChild(el("h2", null, quiz.title));
+
+    var metaParts = [quiz.className, quiz.subject, quiz.chapter, quiz.date].filter(Boolean);
+    if (metaParts.length > 0) {
+      card.appendChild(el("p", { class: "muted" }, metaParts.join(" • ")));
+    }
+
+    var pills = el("div", { class: "badge-row" });
+    pills.appendChild(el("span", { class: "pill" }, quiz.questions.length + " Questions"));
+    pills.appendChild(el("span", { class: "pill" }, totalMarks + " Marks"));
+    pills.appendChild(el("span", { class: "pill" }, quiz.perQuestionSeconds > 0 ? (quiz.perQuestionSeconds + "s / Q") : "Untimed"));
+    pills.appendChild(el("span", { class: quiz.strictMode ? "pill pill-danger" : "pill pill-ok" },
+      quiz.strictMode ? ("Strict Mode (max " + quiz.maxTabWarnings + " warnings)") : "Practice Mode"));
+    pills.appendChild(el("span", { class: "pill" }, quiz.allowTts ? "Audio Allowed" : "Audio OFF"));
+    card.appendChild(pills);
+
+    if (quiz.strictMode) {
+      card.appendChild(el("div", { class: "notice-banner" },
+        "Strict Assessment Mode is ON. Switching apps/tabs, copying, pasting, or exiting fullscreen records a violation. Reaching " + quiz.maxTabWarnings + " warnings submits the test automatically."));
+    }
+
+    var nameLbl = el("label", { for: "studentNameInput" }, "Student Full Name");
+    var nameInp = el("input", {
+      id: "studentNameInput",
+      type: "text",
+      placeholder: "e.g., Rudraksha Ugale or Anvita Ugale",
+      value: state.studentName
+    });
+    card.appendChild(nameLbl);
+    card.appendChild(nameInp);
+
+    var row = el("div", { class: "btn-row" });
+    var startBtn = el("button", { class: "btn-primary", type: "button" }, "Start Test");
+    startBtn.addEventListener("click", function () {
+      var name = nameInp.value.trim();
+      if (!name) {
+        showError("Please enter your name before starting the test.");
+        nameInp.focus();
+        return;
+      }
+      showError("");
+      state.studentName = name;
+      state.currentIdx = 0;
+      state.answers = {};
+      state.lockedQs = {};
+      state.remainingByQ = {};
+      state.violations = 0;
+      state.awayMs = 0;
+      state.hiddenStartMs = 0;
+      state.autoSubmitted = false;
+      state.startedAtMs = Date.now();
+      state.view = "quiz";
+
+      if (quiz.strictMode) {
+        document.body.classList.add("strict-active");
+        try {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(function () {});
+          }
+        } catch (_) {}
+      }
+      startTickLoop();
+      renderQuizView();
+    });
+
+    var printBtn = el("button", { class: "btn-outline no-print", type: "button" }, "Print Preview");
+    printBtn.addEventListener("click", function () { window.print(); });
+
+    row.appendChild(startBtn);
+    row.appendChild(printBtn);
+    card.appendChild(row);
+    rootEl.appendChild(card);
+  }
+
+  function renderQuestionInput(q, parentContainer, locked) {
+    if (q.type === "mcq") {
+      var optList = el("div", { class: "option-list" });
+      var order = q.optionDisplayOrder || q.options.map(function (_, i) { return i; });
+      order.forEach(function (origIdx, dispIdx) {
+        var isSel = state.answers[q.id] === origIdx;
+        var btn = el("button", {
+          type: "button",
+          class: "option-btn" + (isSel ? " selected" : ""),
+          disabled: locked
+        });
+        btn.appendChild(el("span", { class: "option-tag" }, String.fromCharCode(65 + dispIdx)));
+        btn.appendChild(el("span", null, q.options[origIdx]));
+        btn.addEventListener("click", function () {
+          if (locked) return;
+          state.answers[q.id] = origIdx;
+          renderQuizView();
+        });
+        optList.appendChild(btn);
+      });
+      parentContainer.appendChild(optList);
+      return;
+    }
+
+    if (q.type === "true_false") {
+      var tfRow = el("div", { class: "tf-row" });
+      q.options.forEach(function (labelText, idx) {
+        var isSel = state.answers[q.id] === idx;
+        var btn = el("button", {
+          type: "button",
+          class: "option-btn" + (isSel ? " selected" : ""),
+          disabled: locked
+        }, labelText);
+        btn.addEventListener("click", function () {
+          if (locked) return;
+          state.answers[q.id] = idx;
+          renderQuizView();
+        });
+        tfRow.appendChild(btn);
+      });
+      parentContainer.appendChild(tfRow);
+      return;
+    }
+
+    if (q.type === "fill_blank") {
+      var curArr = Array.isArray(state.answers[q.id]) ? state.answers[q.id] : [];
+      var wrap = el("div", { class: "blank-inputs" });
+      for (var bi = 0; bi < q.blanks; bi++) {
+        (function (blankIdx) {
+          var rowLbl = el("label", null, "Blank " + (blankIdx + 1));
+          var inp = el("input", {
+            type: "text",
+            placeholder: "Type word for blank " + (blankIdx + 1),
+            value: curArr[blankIdx] || "",
+            disabled: locked
+          });
+          inp.addEventListener("input", function () {
+            var next = Array.isArray(state.answers[q.id]) ? state.answers[q.id].slice() : [];
+            next[blankIdx] = inp.value;
+            state.answers[q.id] = next;
+          });
+          wrap.appendChild(rowLbl);
+          wrap.appendChild(inp);
+        })(bi);
+      }
+      parentContainer.appendChild(wrap);
+      return;
+    }
+
+    if (q.type === "match_pairs") {
+      var curMap = (state.answers[q.id] && typeof state.answers[q.id] === "object") ? state.answers[q.id] : {};
+      var table = el("table", { class: "match-table" });
+      var thead = el("thead");
+      var hrow = el("tr");
+      hrow.appendChild(el("th", null, "Column A"));
+      hrow.appendChild(el("th", null, "Match from Column B"));
+      thead.appendChild(hrow);
+      table.appendChild(thead);
+
+      var tbody = el("tbody");
+      var bOrder = q.bDisplayOrder || q.columnB.map(function (_, i) { return i; });
+      q.columnA.forEach(function (itemA, aIdx) {
+        var tr = el("tr");
+        tr.appendChild(el("td", null, (aIdx + 1) + ". " + itemA));
+        var tdSel = el("td");
+        var sel = el("select", { disabled: locked });
+        sel.appendChild(el("option", { value: "" }, "— Select match —"));
+        bOrder.forEach(function (origBIdx, dispBIdx) {
+          var opt = el("option", { value: String(origBIdx) }, String.fromCharCode(65 + dispBIdx) + ". " + q.columnB[origBIdx]);
+          if (curMap[aIdx] === origBIdx) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", function () {
+          var next = Object.assign({}, state.answers[q.id] || {});
+          if (sel.value === "") delete next[aIdx];
+          else next[aIdx] = Number(sel.value);
+          state.answers[q.id] = next;
+        });
+        tdSel.appendChild(sel);
+        tr.appendChild(tdSel);
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      parentContainer.appendChild(table);
+      return;
+    }
+
+    if (q.type === "one_word") {
+      var ow = el("input", {
+        type: "text",
+        placeholder: "Type one-word / short answer",
+        value: typeof state.answers[q.id] === "string" ? state.answers[q.id] : "",
+        disabled: locked
+      });
+      ow.addEventListener("input", function () { state.answers[q.id] = ow.value; });
+      parentContainer.appendChild(ow);
+      return;
+    }
+
+    // Short / Long / Grammar / Numerical / Word Problem / Derivation / Diagram
+    var ta = el("textarea", {
+      placeholder: q.type === "long" ? "Write your detailed answer here..." : "Write your answer here...",
+      value: typeof state.answers[q.id] === "string" ? state.answers[q.id] : "",
+      disabled: locked
+    });
+    if (q.type === "long") ta.style.minHeight = "130px";
+    ta.addEventListener("input", function () { state.answers[q.id] = ta.value; });
+    parentContainer.appendChild(ta);
+  }
+
+  function renderQuizView() {
+    var quiz = state.quiz;
+    var q = quiz.questions[state.currentIdx];
+    ensureTimerForQuestion(q);
+    var locked = Boolean(state.lockedQs[q.id]);
+
+    clearEl(rootEl);
+
+    var top = el("div", { class: "quiz-topbar" });
+    top.appendChild(el("div", { class: "muted", style: "font-weight:700;" },
+      "Question " + (state.currentIdx + 1) + " of " + quiz.questions.length));
+    var rightPills = el("div", { class: "badge-row", style: "margin:0;" });
+    if (quiz.strictMode) {
+      rightPills.appendChild(el("span", { id: "strictViolPill", class: "pill pill-danger" },
+        "Warnings: " + state.violations + "/" + quiz.maxTabWarnings));
+    }
+    rightPills.appendChild(el("span", { id: "qTimerPill", class: "pill" }, "Untimed"));
+    top.appendChild(rightPills);
+    rootEl.appendChild(top);
+
+    var pWrap = el("div", { class: "progress-bar-wrap" });
+    var pFill = el("div", { class: "progress-bar-fill" });
+    pFill.style.width = (((state.currentIdx + 1) / quiz.questions.length) * 100).toFixed(1) + "%";
+    pWrap.appendChild(pFill);
+    rootEl.appendChild(pWrap);
+
+    var card = el("div", { class: "card" });
+    var meta = el("div", { class: "question-meta" });
+    var metaLeft = el("div", { class: "badge-row", style: "margin:0;" });
+    metaLeft.appendChild(el("span", { class: "pill" }, friendlyTypeLabel(q.type)));
+    if (q.pageRef) metaLeft.appendChild(el("span", { class: "pill pill-ok" }, q.pageRef));
+    meta.appendChild(metaLeft);
+    meta.appendChild(el("span", { class: "muted", style: "font-weight:700;" },
+      q.marks + (q.marks === 1 ? " mark" : " marks")));
+    card.appendChild(meta);
+
+    if (q.type === "unseen_passage") {
+      card.appendChild(el("h3", null, q.title || "Reading Passage"));
+      var pBox = el("div", { class: "passage-box" }, q.passage);
+      card.appendChild(pBox);
+
+      if (quiz.allowTts && q.passage) {
+        var readPassBtn = el("button", { type: "button", class: "btn-outline btn-sm no-print" }, "Read Passage Aloud");
+        readPassBtn.addEventListener("click", function () { speakText(q.passage); });
+        card.appendChild(readPassBtn);
+      }
+
+      q.subQuestions.forEach(function (sq, sIdx) {
+        var sqCard = el("div", { class: "subq-card" });
+        var sqTop = el("div", { class: "question-meta" });
+        sqTop.appendChild(el("span", { class: "pill" }, "Sub-Q " + (sIdx + 1) + " • " + friendlyTypeLabel(sq.type)));
+        sqTop.appendChild(el("span", { class: "muted" }, sq.marks + (sq.marks === 1 ? " mark" : " marks")));
+        sqCard.appendChild(sqTop);
+
+        var sqPrompt = el("div", { class: "question-text", style: "font-size:15px;" });
+        if (sq.type === "fill_blank") appendBlankFormattedText(sqPrompt, sq.question);
+        else sqPrompt.textContent = sq.question;
+        sqCard.appendChild(sqPrompt);
+
+        if (quiz.allowTts) {
+          var sqSpeak = el("button", { type: "button", class: "btn-outline btn-sm no-print", style: "margin-bottom:8px;" }, "Read Question");
+          sqSpeak.addEventListener("click", function () { speakText(sq.question); });
+          sqCard.appendChild(sqSpeak);
+        }
+        renderQuestionInput(sq, sqCard, locked);
+        card.appendChild(sqCard);
+      });
+    } else {
+      var qBody = el("div", { class: "question-text" });
+      if (q.type === "fill_blank") appendBlankFormattedText(qBody, q.question);
+      else qBody.textContent = q.question;
+      card.appendChild(qBody);
+
+      if (quiz.allowTts) {
+        var ttsRow = el("div", { class: "btn-row no-print", style: "margin:4px 0 8px;" });
+        var speakBtn = el("button", { type: "button", class: "btn-outline btn-sm" }, "Read Question Aloud");
+        speakBtn.addEventListener("click", function () {
+          var spoken = q.question;
+          if (q.type === "mcq" && q.options) {
+            spoken += ". Options: " + (q.optionDisplayOrder || q.options.map(function (_, i) { return i; }))
+              .map(function (orig, idx) { return String.fromCharCode(65 + idx) + ", " + q.options[orig]; }).join(". ");
+          }
+          speakText(spoken);
+        });
+        ttsRow.appendChild(speakBtn);
+        card.appendChild(ttsRow);
+      }
+
+      if (locked) {
+        card.appendChild(el("div", { class: "notice-banner" }, "Time expired for this question. Your response is locked."));
+      }
+      renderQuestionInput(q, card, locked);
+    }
+
+    var navRow = el("div", { class: "btn-row", style: "justify-content:space-between; margin-top:18px;" });
+    var prevBtn = el("button", { type: "button", class: "btn-outline", disabled: state.currentIdx === 0 }, "Previous");
+    prevBtn.addEventListener("click", function () {
+      if (state.currentIdx > 0) {
+        stopSpeech();
+        state.currentIdx -= 1;
+        renderQuizView();
+      }
+    });
+
+    navRow.appendChild(prevBtn);
+    if (state.currentIdx < quiz.questions.length - 1) {
+      var nextBtn = el("button", { type: "button", class: "btn-primary" }, "Next Question");
+      nextBtn.addEventListener("click", function () {
+        stopSpeech();
+        state.currentIdx += 1;
+        renderQuizView();
+      });
+      navRow.appendChild(nextBtn);
+    } else {
+      var submitBtn = el("button", { type: "button", class: "btn-whatsapp" }, "Submit Test");
+      submitBtn.addEventListener("click", function () {
+        stopSpeech();
+        finishQuiz();
+      });
+      navRow.appendChild(submitBtn);
+    }
+
+    card.appendChild(navRow);
+    rootEl.appendChild(card);
+    updateQuizTimerReadout();
+  }
+
+  // -------------------------------------------------------------------------
+  // Scoring & Integrity Hash
+  // -------------------------------------------------------------------------
+  function normTextAnswer(s) {
+    var out = String(s || "");
+    if (typeof out.normalize === "function") out = out.normalize("NFC");
+    return out.trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
+  function scoreSingleQuestion(q, writtenList) {
+    var ans = state.answers[q.id];
+    var possible = 0;
+    var earned = 0;
+    var autoGraded = false;
+
+    if (q.type === "mcq" || q.type === "true_false") {
+      if (q.correctIndex !== null && q.correctIndex !== undefined) {
+        autoGraded = true;
+        possible = q.marks;
+        if (ans === q.correctIndex) earned = q.marks;
+      }
+      return { autoGraded: autoGraded, earned: earned, possible: possible, token: String(ans !== undefined ? ans : "-") };
+    }
+
+    if (q.type === "fill_blank") {
+      var arr = Array.isArray(ans) ? ans : [];
+      var joined = arr.map(function (x) { return String(x || "").trim(); }).filter(Boolean).join(" | ");
+      if (q.answers && q.answers.length > 0) {
+        autoGraded = true;
+        possible = q.marks;
+        var matched = 0;
+        var denom = Math.min(q.blanks, q.answers.length);
+        for (var i = 0; i < denom; i++) {
+          if (normTextAnswer(arr[i]) && normTextAnswer(arr[i]) === normTextAnswer(q.answers[i])) matched++;
+        }
+        earned = denom > 0 ? Math.round((q.marks * (matched / denom)) * 100) / 100 : 0;
+      } else if (joined) {
+        writtenList.push(q.id + ": " + joined.slice(0, 80));
+      }
+      return { autoGraded: autoGraded, earned: earned, possible: possible, token: joined || "-" };
+    }
+
+    if (q.type === "one_word") {
+      var val = String(ans || "").trim();
+      if (q.answers && q.answers.length > 0) {
+        autoGraded = true;
+        possible = q.marks;
+        if (q.answers.some(function (ok) { return normTextAnswer(ok) === normTextAnswer(val); })) earned = q.marks;
+      } else if (val) {
+        writtenList.push(q.id + ": " + val.slice(0, 60));
+      }
+      return { autoGraded: autoGraded, earned: earned, possible: possible, token: val || "-" };
+    }
+
+    if (q.type === "match_pairs") {
+      var map = (ans && typeof ans === "object") ? ans : {};
+      var pairsSummary = q.columnA.map(function (_, idx) {
+        var picked = map[idx];
+        return (idx + 1) + "->" + (picked !== undefined ? String.fromCharCode(65 + picked) : "?");
+      }).join(",");
+      var pairsTextSummary = q.columnA.map(function (left, idx) {
+        var picked = map[idx];
+        var rightTxt = (picked !== undefined && q.columnB[picked] !== undefined) ? q.columnB[picked] : "?";
+        return (idx + 1) + ". " + left + "=" + rightTxt;
+      }).join("; ");
+      if (q.correctPairs && q.correctPairs.length === q.columnA.length) {
+        autoGraded = true;
+        possible = q.marks;
+        var right = 0;
+        q.correctPairs.forEach(function (expected, idx) {
+          if (map[idx] === expected) right++;
+        });
+        earned = Math.round((q.marks * (right / q.correctPairs.length)) * 100) / 100;
+      } else {
+        writtenList.push(q.id + ": " + pairsTextSummary.slice(0, 120));
+      }
+      return { autoGraded: autoGraded, earned: earned, possible: possible, token: pairsSummary };
+    }
+
+    var textVal = String(ans || "").trim();
+    if (textVal) {
+      writtenList.push(q.id + ": " + textVal.replace(/\s+/g, " ").slice(0, 90));
+    }
+    return { autoGraded: false, earned: 0, possible: 0, token: textVal.slice(0, 40) || "-" };
+  }
+
+  async function finishQuiz() {
+    document.body.classList.remove("strict-active");
+    stopTickLoop();
+    stopSpeech();
+    if (state.hiddenStartMs > 0) {
+      state.awayMs += Math.max(0, Date.now() - state.hiddenStartMs);
+      state.hiddenStartMs = 0;
+    }
+    state.finishedAtMs = Date.now();
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function () {});
+      }
+    } catch (_) {}
+
+    var quiz = state.quiz;
+    var earnedTotal = 0;
+    var possibleTotal = 0;
+    var hasAuto = false;
+    var writtenList = [];
+    var tokens = [];
+
+    quiz.questions.forEach(function (q) {
+      if (q.type === "unseen_passage") {
+        q.subQuestions.forEach(function (sq) {
+          var res = scoreSingleQuestion(sq, writtenList);
+          if (res.autoGraded) { hasAuto = true; earnedTotal += res.earned; possibleTotal += res.possible; }
+          tokens.push(sq.id + "=" + res.token);
+        });
+      } else {
+        var r = scoreSingleQuestion(q, writtenList);
+        if (r.autoGraded) { hasAuto = true; earnedTotal += r.earned; possibleTotal += r.possible; }
+        tokens.push(q.id + "=" + r.token);
+      }
+    });
+
+    var elapsedSec = Math.max(0, Math.round((state.finishedAtMs - state.startedAtMs) / 1000));
+    var awaySec = Math.max(0, Math.round(state.awayMs / 1000));
+    var timeStr = formatMmSs(elapsedSec);
+    var scoreStr = hasAuto
+      ? ((Math.round(earnedTotal * 100) / 100) + "/" + (Math.round(possibleTotal * 100) / 100))
+      : "Pending Manual Review";
+
+    var statusStr = state.autoSubmitted
+      ? "AUTO-SUBMITTED (VIOLATIONS)"
+      : (state.violations > 0 ? "FLAGGED" : "CLEAN");
+
+    var safeTitle = quiz.title.replace(/\(/g, "[").replace(/\)/g, "]");
+    var hashInput = [
+      quiz.id, safeTitle, state.studentName, scoreStr, timeStr,
+      state.violations, awaySec, statusStr, tokens.join(";")
+    ].join("|");
+
+    var fullHash = await computeSha256Hex(hashInput);
+    var upper = fullHash.toUpperCase();
+    var code = "SP-" + upper.slice(0, 4) + "-" + upper.slice(4, 8);
+    var checkPrefix = fullHash.slice(0, 16).toLowerCase();
+
+    var lines = [
+      "*" + quiz.branding.tuitionName + " — Result Badge*",
+      "Test: " + safeTitle + " (" + quiz.id + ")",
+      "Student: " + state.studentName,
+      "Score: " + scoreStr,
+      "Time: " + timeStr,
+      "Tab Violations: " + state.violations + " (Away: " + awaySec + "s)",
+      "Status: " + statusStr,
+      "Integrity Code: " + code,
+      "Check: " + checkPrefix
+    ];
+    if (writtenList.length > 0) {
+      lines.push("--- Written Answers ---");
+      var writtenBudget = 550;
+      writtenList.forEach(function (w) {
+        if (writtenBudget > 20) {
+          var clipped = w.slice(0, writtenBudget);
+          lines.push(clipped);
+          writtenBudget -= clipped.length;
+        }
+      });
+    }
+
+    state.resultSummary = {
+      scoreStr: scoreStr,
+      timeStr: timeStr,
+      awaySec: awaySec,
+      statusStr: statusStr,
+      integrityCode: code,
+      checkPrefix: checkPrefix,
+      whatsAppText: lines.join("\n")
+    };
+    state.view = "result";
+    renderResultView();
+  }
+
+  function renderResultView() {
+    var quiz = state.quiz;
+    var res = state.resultSummary;
+    clearEl(rootEl);
+
+    var card = el("div", { class: "card" });
+    card.appendChild(el("h2", null, "Test Submitted — " + quiz.title));
+    card.appendChild(el("p", { class: "muted" }, "Student: " + state.studentName + " • Integrity Code: " + res.integrityCode));
+
+    var grid = el("div", { class: "summary-grid" });
+    var metrics = [
+      ["Score", res.scoreStr],
+      ["Time Taken", res.timeStr],
+      ["Tab Violations", String(state.violations) + " (" + res.awaySec + "s away)"],
+      ["Status", res.statusStr]
+    ];
+    metrics.forEach(function (pair) {
+      var box = el("div", { class: "metric-box" });
+      box.appendChild(el("div", { class: "metric-label" }, pair[0]));
+      box.appendChild(el("div", { class: "metric-value" }, pair[1]));
+      grid.appendChild(box);
+    });
+    card.appendChild(grid);
+
+    card.appendChild(el("h3", null, "WhatsApp Result Badge"));
+    card.appendChild(el("pre", { class: "mono-pre" }, res.whatsAppText));
+
+    var btns = el("div", { class: "btn-row no-print" });
+    var waBtn = el("button", { type: "button", class: "btn-whatsapp" }, "Send Result to WhatsApp");
+    waBtn.addEventListener("click", function () {
+      var digits = String(quiz.branding.phone || "").replace(/\D+/g, "");
+      if (digits.length === 10) digits = "91" + digits;
+      var target = digits ? ("https://wa.me/" + digits + "?text=") : "https://wa.me/?text=";
+      var href = target + encodeURIComponent(res.whatsAppText);
+      window.open(href, "_blank", "noopener");
+    });
+
+    var copyBtn = el("button", { type: "button", class: "btn-secondary" }, "Copy Badge");
+    copyBtn.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(res.whatsAppText).then(function () {
+          copyBtn.textContent = "Copied!";
+          setTimeout(function () { copyBtn.textContent = "Copy Badge"; }, 1800);
+        }).catch(function () {});
+      }
+    });
+
+    var printBtn = el("button", { type: "button", class: "btn-outline" }, "Print / Save PDF");
+    printBtn.addEventListener("click", function () { window.print(); });
+
+    btns.appendChild(waBtn);
+    btns.appendChild(copyBtn);
+    btns.appendChild(printBtn);
+    card.appendChild(btns);
+    rootEl.appendChild(card);
+
+    // Response summary card (with clean two-column Match the Pairs table for print/review)
+    var rev = el("div", { class: "card" });
+    rev.appendChild(el("h3", null, "Response Summary"));
+    quiz.questions.forEach(function (q, idx) {
+      var item = el("div", { class: "review-q-item" });
+      item.appendChild(el("div", { style: "font-weight:700; font-size:14px;" },
+        "Q" + (idx + 1) + ". [" + friendlyTypeLabel(q.type) + " • " + q.marks + "M] " + (q.type === "unseen_passage" ? q.title : q.question)));
+      if (q.type === "match_pairs") {
+        var map = (state.answers[q.id] && typeof state.answers[q.id] === "object") ? state.answers[q.id] : {};
+        var t = el("table", { class: "match-table" });
+        var tb = el("tbody");
+        q.columnA.forEach(function (left, rIdx) {
+          var tr = el("tr");
+          tr.appendChild(el("td", null, (rIdx + 1) + ". " + left));
+          var picked = map[rIdx];
+          tr.appendChild(el("td", null, picked !== undefined ? q.columnB[picked] : "(Unanswered)"));
+          tb.appendChild(tr);
+        });
+        t.appendChild(tb);
+        item.appendChild(t);
+      } else if (q.type === "unseen_passage") {
+        q.subQuestions.forEach(function (sq, sIdx) {
+          item.appendChild(el("div", { class: "muted", style: "margin-top:4px;" },
+            "Sub-Q " + (sIdx + 1) + ": " + formatResponseText(sq)));
+        });
+      } else {
+        item.appendChild(el("div", { class: "muted", style: "margin-top:4px;" },
+          "Response: " + formatResponseText(q)));
+      }
+      rev.appendChild(item);
+    });
+    rootEl.appendChild(rev);
+  }
+
+  function formatResponseText(q) {
+    var a = state.answers[q.id];
+    if (q.type === "mcq" || q.type === "true_false") {
+      return (typeof a === "number" && q.options[a]) ? q.options[a] : "(Unanswered)";
+    }
+    if (q.type === "fill_blank") {
+      var arr = Array.isArray(a) ? a.filter(Boolean) : [];
+      return arr.length ? arr.join(" | ") : "(Unanswered)";
+    }
+    return (a && String(a).trim()) ? String(a).trim() : "(Unanswered)";
+  }
+
+  // -------------------------------------------------------------------------
+  // Boot & Hash Change Handling (handles Chrome Custom Tab / BFCache reuse)
+  // -------------------------------------------------------------------------
+  async function bootFromCurrentLocation() {
+    var hashSource = window.location.hash || "";
+    if (!hashSource && window.location.search) {
+      var params = new URLSearchParams(window.location.search);
+      hashSource = params.get("data") || params.get("quiz") || "";
+    }
+    if (!hashSource || hashSource === "#") {
+      showError("");
+      state.view = "landing";
+      renderLandingView();
+      return;
+    }
+    try {
+      showError("");
+      var decoded = await decodePayloadString(hashSource);
+      if (!decoded) {
+        state.view = "landing";
+        renderLandingView();
+        return;
+      }
+      state.lastBootedHash = extractHashToken(hashSource);
+      state.quiz = normalizeQuiz(decoded);
+      state.view = "intro";
+      applyBranding(state.quiz.branding);
+      renderIntroView();
+    } catch (err) {
+      showError("Could not decode the shared quiz link (" + (err && err.message ? err.message : "invalid payload") + "). If opened inside WhatsApp, tap ⋮ → Open in Chrome or paste the full link below.");
+      state.view = "landing";
+      renderLandingView();
+    }
+  }
+
+  window.addEventListener("hashchange", function () {
+    var nextToken = extractHashToken(window.location.hash || "");
+    if (state.view === "quiz" && nextToken && nextToken === state.lastBootedHash) return;
+    bootFromCurrentLocation();
+  });
+  window.addEventListener("pageshow", function (ev) {
+    var curToken = extractHashToken(window.location.hash || "");
+    if (!state.quiz || (ev.persisted && state.view !== "quiz" && curToken !== state.lastBootedHash)) {
+      bootFromCurrentLocation();
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFromCurrentLocation);
+  } else {
+    bootFromCurrentLocation();
+  }
+})();
+</script>
 </body>
 </html>
